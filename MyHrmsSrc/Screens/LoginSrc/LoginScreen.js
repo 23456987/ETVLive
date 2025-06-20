@@ -138,32 +138,17 @@ const LoginScreen = ({ navigation }) => {
 
       console.log("Login Response:", jsonResponse);
 
-      switch (jsonResponse.status) {
-        case 1:
-          await AsyncStorage.setItem('@userName', userName);
-          await AsyncStorage.setItem('@passWord', passWord);
-          await AsyncStorage.setItem('@deviceUniqueId', deviceUniqueId);
-          await AsyncStorage.setItem('@userData', JSON.stringify(jsonResponse));
-          Alert.alert("Success", "Login Successfully");
-          // navigation.navigate("dashboard", { userData: jsonResponse });
-          navigation.navigate("dashboard");
-
-          break;
-        case 2:
-          Alert.alert("Login Failed", "Please contact HR");
-          break;
-        case 3:
-          Alert.alert("Login Failed", "Missing Device ID or Invalid Credentials");
-          break;
-        case 4:
-          Alert.alert("Login Failed", "Invalid Username and Password");
-          break;
-        case 5:
-          Alert.alert("Login Failed", "Missing Location");
-          break;
-        default:
-          Alert.alert("Login Failed", "Mobile app is not Activated");
-          break;
+      if (jsonResponse.status === 1) {
+        await AsyncStorage.setItem('@userName', userName);
+        await AsyncStorage.setItem('@passWord', passWord);
+        await AsyncStorage.setItem('@deviceUniqueId', deviceUniqueId);
+        await AsyncStorage.setItem('@userData', JSON.stringify(jsonResponse));
+        Alert.alert("Success", "Login Successfully");
+        navigation.navigate("dashboard");
+      } else {
+        // Fallback to a default message if errorDetails is not provided
+        const errorMessage = jsonResponse.errorDetails || "Login Failed. Please try again.";
+        Alert.alert("Login Failed", errorMessage);
       }
     } catch (error) {
       log(crashlytics, "Login Error occurred during API call");
@@ -199,6 +184,7 @@ const LoginScreen = ({ navigation }) => {
             placeholder="Enter Your Employee ID"
             keyboardType="numeric"
             placeholderTextColor="#003f5c"
+            maxLength={7}
             onChangeText={text => setUserName(text)}
           />
         </View>

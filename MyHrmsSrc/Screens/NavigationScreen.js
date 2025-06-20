@@ -1,6 +1,6 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { Text, View } from 'react-native';
+import { Text, View,BackHandler,Alert } from 'react-native';
 import SplashScreen from './SplashSrc/SplashScreen';
 import LoginScreen from './LoginSrc/LoginScreen';
 import ScreenComponentView from './MainScreenComponent/ScreenComponentView';
@@ -21,16 +21,17 @@ import CircularsFileView from './CircularsSrc/CircularsFileView';
 import Onleavedetails from './DetailsSrc/OnLeaveDetails';
 import OnDutyDetail from './OnDutysrc/OnDutyDetail';
 import ApplicationDetail from './ApplicationDetails/ApplicationDetail';
-import TestScreen from './TestScreen';
 // import ApplicationMoreDetails from './ApplicationDetails/ApplicationMoreDetails';
 import { NativeModules } from 'react-native';
-const { DevSettingsModule } = NativeModules;
+import TestScreen from './TestScreen';
+
 const Stack = createStackNavigator();
 
+const { DevSettingsModule } = NativeModules;
 
 const NavigationScreen = () => {
 
-    React.useEffect(() => {
+   React.useEffect(() => {
     const checkDevSettings = async () => {
       try {
         const devOptionsEnabled = await DevSettingsModule.isDeveloperOptionsEnabled();
@@ -93,7 +94,7 @@ const NavigationScreen = () => {
 
           <Stack.Screen name='camera' component={CameraScreen} options={{ headerShown: false }} />
           <Stack.Screen name='sidemenu' component={SideMenuScreen} options={{ headerShown: false }} />
-          <Stack.Screen name='test' component={TestScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="Test" component={TestScreen} options={{ headerShown: false }} />
 
         </Stack.Navigator>
       }

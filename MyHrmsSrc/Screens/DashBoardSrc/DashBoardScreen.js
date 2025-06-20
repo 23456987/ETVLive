@@ -66,6 +66,7 @@ const DashBoardScreen = () => {
 
         fetchData();
     }, []);
+
     const [dashUserId, setDashUserId] = React.useState('');
     // console.log('leavedashUserId:', dashUserId);
 
@@ -214,6 +215,10 @@ const DashBoardScreen = () => {
                 </View>
             </View>
             {/* <Button title="Crash App" onPress={triggerCrash} /> */}
+
+            {/* <TouchableOpacity onPress={() => navigation.navigate('Test', )}>
+                            <Text style = {{textAlign:'center'}}>TestScreen</Text>
+                        </TouchableOpacity> */}
         </View>
     ), []);
 

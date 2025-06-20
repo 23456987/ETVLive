@@ -75,7 +75,9 @@ console.log('profileData:',profileData);
       };
       getUserData();
     }, []);
-    const RederDashBoardData = React.useCallback(({ item, index }) => {      
+    const RederDashBoardData = React.useCallback(({ item, index }) => {  
+        // console.log('itemfile:',item.filepath);
+            
         return (
                   <View
                 style={{
@@ -90,9 +92,12 @@ console.log('profileData:',profileData);
                         backgroundColor: '#ffff', alignItems: 'center', justifyContent: 'center',
                         position: 'relative', borderWidth: 1, borderColor: 'gray',marginTop:5
                     }} >
-                         {/* <Image style={{ width: responsiveWidth(35), height: responsiveWidth(35),borderRadius: responsiveWidth(20),}}
-                                        source={{ uri: item.filepath }}
-                                        /> */}
+                    
+                    {
+                        item?.filepath ? <Image style={{ width: responsiveWidth(35), height: responsiveWidth(35),borderRadius: responsiveWidth(20),}}
+                        source={{ uri: item.filepath }}
+                        /> : null
+                    }
                     {/* Camera Icon */}
                     {/* <TouchableOpacity onPress={requestGalleryPermission}>
                         <Ionicon name="camera" size={30} color="#4674ed"
@@ -142,7 +147,7 @@ console.log('profileData:',profileData);
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
                         <Text style={{ fontSize: 16, }}>Date of Birth</Text>
                         <View style={{ width: responsiveWidth(45) }}>
-                            <Text style={{ fontSize: 16, }}>02/06/1999</Text>
+                            <Text style={{ fontSize: 16, }}>{item?.dob}</Text>
                         </View>
                     </View>
                     <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />

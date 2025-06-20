@@ -108,72 +108,31 @@ const AttendanceScreen = () => {
     }
   };
 
-  const [Attendancedata, setAttendancedata] = React.useState('')
   // console.log('Attendancedata==>', Attendancedata?.data);
   const [dashUserId, setDashUserId] = React.useState('');
+  console.log('dashUserId:', dashUserId);
 
-  React.useEffect(() => {
-    const fetchAttendance = async () => {
-      const DeviceuniqueId = await DeviceInfo.getUniqueId();
-      console.log('uniqueId:', DeviceuniqueId);
-      const userDataString = await AsyncStorage.getItem('@userData');
-      const userData = userDataString != null ? JSON.parse(userDataString) : null;
-      const DashUserId = userData?.data?.userid;
-      console.log('fetchAttendanceDashUserId:', DashUserId);
-      setDashUserId(DashUserId);
-
-      const requestBody = {
-        params: {
-          username: DashUserId,
-          device_id: DeviceuniqueId
-        }
-      };
-
-      console.log('Sending params:', requestBody);
-      log(crashlytics, "AttendancedetailsCalling: " + Attendancedetails_url + JSON.stringify(requestBody));
-
-      try {
-        const response = await fetch(`${Attendancedetails_url}`, {
-          method: 'POST',
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(requestBody),
-        });
-
-        console.log('response:', response);
-
-        const json = await response.json();
-        setAttendancedata(json)
-        return json;
-      } catch (error) {
-        log(crashlytics, " Attendancedetails Error occurred during API call");
-        recordError(crashlytics, error);
-        console.log("fetchAttendance error:", error);
-      }
-    };
-
-    fetchAttendance();
-  }, []);
-
-
-  const PunchApiData = async (subloc) => {
+  const PunchApiData = async () => {
     const DeviceuniqueId = await DeviceInfo.getUniqueId();
     console.log('uniqueId:', DeviceuniqueId);
-    // console.log('location of deviceDetails:', location);
+    if (!Base64dataUri) {
+      Alert.alert("Punch Failed", "Please upload image!");
+      return;
+    }
     const requestBody = {
       params: {
         username: dashUserId,
         punch_time: '2025-02-22 4:44:15Pm',
         device_id: DeviceuniqueId,
-        location: subloc?.address,
+        location: location?.address,
         image: Base64dataUri,
-        longitude: subloc?.longitude,
-        latitude: subloc?.latitude,
+        longitude: location?.longitude,
+        latitude: location?.latitude,
         status: 2
       },
     };
-    // console.log('requestBody:', requestBody);
+
+    console.log('punch_data requestBody:', requestBody);
     log(crashlytics, "punch_dataApiCalling: " + punch_data_url + JSON.stringify(requestBody));
 
     try {
@@ -184,18 +143,32 @@ const AttendanceScreen = () => {
         },
         body: JSON.stringify(requestBody),
       });
-      console.log('response:', response);
 
       const json = await response.json();
-      console.log('json:', json);
+      console.log('Punchjson:', json);
 
-      return json;
+      if (json && json.status.toString() === "1") {
+        Alert.alert(
+          "Success",
+          json.message,
+          [
+            {
+              text: "OK",
+              onPress: () => navigation.navigate('dashboard'),
+            },
+          ]
+        );
+      } else {
+        Alert.alert("Punch Failed", json.message);
+      }
     } catch (error) {
-      log(crashlytics, " punch_data Error occurred during API call");
+      log(crashlytics, "punch_data Error occurred during API call");
       recordError(crashlytics, error);
-      console.log("PunchApiData", error);
+      console.log("PunchApiData Error:", error);
+      Alert.alert("Punch Failed", "Something went wrong. Please try again.");
     }
   };
+
   React.useEffect(() => {
     getCurLocation();
   }, [])
@@ -203,72 +176,12 @@ const AttendanceScreen = () => {
   const getCurLocation = async () => {
     const currlocation = await getCurrentLocation();
     setLocation(currlocation);
+    const userDataString = await AsyncStorage.getItem('@userData');
+    const userData = userDataString != null ? JSON.parse(userDataString) : null;
+    const DashUserId = userData?.data?.userid;
+    console.log('fetchAttendanceDashUserId:', DashUserId);
+    setDashUserId(DashUserId);
   }
-
- const PunchSubmitdata = async () => {
-  const subloc = await getCurrentLocation();
-
-  console.log('subloc====>', subloc);
-
-  if (!subloc) {
-    console.log('No location fetched');
-    Alert.alert('Error', 'Please check your location while submitting punch.');
-    return;
-  }
-
-  const DeviceuniqueId = await DeviceInfo.getUniqueId();
-  console.log('uniqueId:', DeviceuniqueId);
-  console.log('DashUserId:', dashUserId);
-  console.log('location:', subloc?.address);
-  console.log('location.longitude:', subloc?.longitude);
-  console.log('location.latitude:', subloc?.latitude);
-  // console.log('Base64dataUri:', Base64dataUri);
-
-  if (!dashUserId || !DeviceuniqueId || !subloc?.address || !Base64dataUri || !subloc.longitude || !subloc.latitude) {
-    Alert.alert('Error', 'Please fill all the required fields.');
-    return;
-  }
-
-  try {
-    const response = await PunchApiData(subloc);
-    console.log('Response:', response);
-
-    if (response && response.status.toString() === "1") {
-      Alert.alert(
-        "Success",
-        "Punch submitted successfully!",
-        [
-          {
-            text: "OK",
-            onPress: () => navigation.navigate('dashboard'),
-          },
-        ]
-      );
-    } else if (response && response.status.toString() === "0") {
-      Alert.alert(
-        "Failed",
-        "Failed to submit punch. Please try again.",
-        [{ text: "OK" }]
-      );
-    } else {
-      Alert.alert("Error", "Insertion Failed");
-    }
-  } catch (error) {
-    console.error("Punch submission error:", error);
-    Alert.alert("Error", "An error occurred while submitting punch.");
-  }
-};
-
-
-
-  const RederAttendanceData = React.useCallback(({ item, index }) => {
-
-    return (
-      <View>
-        <Text>{item?.today_date}</Text>
-      </View>
-    );
-  }, []);
 
   const [location, setLocation] = React.useState(null);
   // console.log('location:', location?.address);
@@ -279,11 +192,6 @@ const AttendanceScreen = () => {
   const RenderBodyView = React.useMemo(
     () => (
       <View style={{ flex: 1, alignItems: 'center', }}>
-        <FlatList
-          data={Attendancedata?.data}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={RederAttendanceData}
-        />
         <View
           collapsable={true}
           style={{
@@ -378,9 +286,7 @@ const AttendanceScreen = () => {
   const RenderBottomView = React.useMemo(
     () => (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: "100%" }}>
-
-
-        <TouchableOpacity onPress={() => PunchSubmitdata()}>
+        <TouchableOpacity onPress={() => PunchApiData()}>
           <View style={{
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             backgroundColor: 'red', borderRadius: 30, borderColor: '#717278', borderWidth: 1, height: responsiveHeight(6), width: responsiveWidth(35),
@@ -392,7 +298,7 @@ const AttendanceScreen = () => {
 
       </View>
     ),
-    [PunchSubmitdata]
+    [PunchApiData]
   );
 
   return (

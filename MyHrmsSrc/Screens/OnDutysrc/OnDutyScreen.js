@@ -29,7 +29,7 @@ const OnDutyScreen = () => {
 
     const route = useRoute();
     const [dashUserId, setDashUserId] = React.useState('');
-    console.log('OnDutydashUserId:', dashUserId);
+    // console.log('OnDutydashUserId:', dashUserId);
 
     const RenderHeaderView = React.useMemo(() =>
         <MainHeaderComponent
@@ -71,20 +71,20 @@ const OnDutyScreen = () => {
         />
     )
     const [selectedLeave, setSelectedLeave] = React.useState(1);
-    console.log('selectedLeave:', selectedLeave);
+    // console.log('selectedLeave:', selectedLeave);
     const [fromdate, setFromDate] = React.useState(new Date());
-    console.log('fromdate:', fromdate);
+    // console.log('fromdate:', fromdate);
 
     const [todate, setToDate] = React.useState(new Date());
-    console.log('todate:', todate);
+    // console.log('todate:', todate);
 
     const [openFrom, setOpenFrom] = React.useState(false);
-    console.log('openFrom', openFrom);
+    // console.log('openFrom', openFrom);
 
     const [openTo, setOpenTo] = React.useState(false);
     // console.log('openTo',openTo);
     const [leavedays, setLeavedays] = React.useState('');
-    console.log('leavedays:', leavedays);
+    // console.log('leavedays:', leavedays);
     const [purpose, setPurpose] = React.useState('');
     const [placeOnDuty, setPlaceOnDuty] = React.useState('');
 
@@ -133,7 +133,7 @@ const OnDutyScreen = () => {
             device_id: DeviceuniqueId,
 
         }
-        console.log('onduty Params',params);
+        console.log('onduty Params', params);
         log(crashlytics, `User_onduty api calling URL: ${User_onduty_url} with body: ${params}`);
 
         try {
@@ -148,18 +148,25 @@ const OnDutyScreen = () => {
 
             console.log('Response Status:', response.status);
 
-            if (!response.ok) {
-                console.error(`API Error: ${response.status}`);
-                const errorText = await response.text();
-                console.log('Error Response:', errorText);
-                Alert.alert("Error", `Failed to submit data. Status: ${response.status}`);
-                return null;
-            }
-
             const json = await response.json();
             console.log('onduty API Response:', json);
 
-            return json;
+            if (json && json.status.toString() === "1") {
+                  console.log("Success",json.errorDetails);
+                Alert.alert(
+                    "Success",
+                    json.errorDetails,
+                    [
+                        {
+                            text: "OK",
+                            onPress: () => navigation.navigate('dashboard'),
+                        },
+                    ]
+                );
+            } else {
+                console.log("On Duty Failed",json.errorDetails);                
+                Alert.alert("On Duty Failed", json.errorDetails);
+            }
         } catch (error) {
             recordError(crashlytics, error);
             log(crashlytics, 'User_onduty API failed to fetch data');
@@ -180,54 +187,54 @@ const OnDutyScreen = () => {
         }
     };
 
-    const OnDutySubmitdata = async () => {
-        console.log("DashUserId:", dashUserId);
-        console.log("fromdate:", fromdate);
-        console.log("todate:", todate);
-        console.log("dutyFromTime:", formatDateTime(fromdate, dutyFromTime),);
-        console.log("dutyToTime:", formatDateTime(todate, dutyToTime));
-        console.log("leavedays:", leavedays);
-        console.log('selectedLeave:', selectedLeave);
-        console.log("hours:", hours);
-        console.log("minutes:", minutes);
-        console.log("location:", location?.address);
-        console.log('placeOnDuty:', placeOnDuty);
-        console.log('Purpose:', purpose);
-        if (!dashUserId || !fromdate || !todate || !dutyFromTime || !dutyToTime || !leavedays || !selectedLeave || !location?.longitude || !location?.longitude  || !placeOnDuty || !purpose) {
-            Alert.alert("Please fill all the required fields.");
-            return;
-        }
-        try {
-            const response = await OnDutyApiSubmitapi();
-            console.log('OnDutyApiSubmitapiResponse:', response);
-            if (response) {
-                Alert.alert(
-                    "Success",
-                    "OnDuty data submitted successfully!",
-                    [{ text: "OK", onPress: backAction }]
-                );
-            } else {
-                Alert.alert("Failed to OnDuty data submit. Please try again.");
-            }
-        } catch (error) {
-            console.error("On Duty error:", error);
-            Alert.alert("An error occurred while On Duty.");
-        }
-    };
+    // const OnDutySubmitdata = async () => {
+    //     console.log("DashUserId:", dashUserId);
+    //     console.log("fromdate:", fromdate);
+    //     console.log("todate:", todate);
+    //     console.log("dutyFromTime:", formatDateTime(fromdate, dutyFromTime),);
+    //     console.log("dutyToTime:", formatDateTime(todate, dutyToTime));
+    //     console.log("leavedays:", leavedays);
+    //     console.log('selectedLeave:', selectedLeave);
+    //     console.log("hours:", hours);
+    //     console.log("minutes:", minutes);
+    //     console.log("location:", location?.address);
+    //     console.log('placeOnDuty:', placeOnDuty);
+    //     console.log('Purpose:', purpose);
+    //     if (!dashUserId || !fromdate || !todate || !dutyFromTime || !dutyToTime || !leavedays || !selectedLeave || !location?.longitude || !location?.longitude  || !placeOnDuty || !purpose) {
+    //         Alert.alert("Please fill all the required fields.");
+    //         return;
+    //     }
+    //     try {
+    //         const response = await OnDutyApiSubmitapi();
+    //         console.log('OnDutyApiSubmitapiResponse:', response);
+    //         if (response) {
+    //             Alert.alert(
+    //                 "Success",
+    //                 "OnDuty data submitted successfully!",
+    //                 [{ text: "OK", onPress: backAction }]
+    //             );
+    //         } else {
+    //             Alert.alert("Failed to OnDuty data submit. Please try again.");
+    //         }
+    //     } catch (error) {
+    //         console.error("On Duty error:", error);
+    //         Alert.alert("An error occurred while On Duty.");
+    //     }
+    // };
 
     const [location, setLocation] = React.useState(null);
 
     React.useEffect(() => {
         getCurrentLocation()
             .then(coords => {
-                console.log("User Location: ", coords);
+                // console.log("User Location: ", coords);
                 setLocation(coords);
             })
             .catch(error => console.log("Error fetching location: ", error));
     }, []);
 
     const [dutyFromTime, setDutyFromTime] = React.useState(new Date());
-    console.log('dutyFromTime dutyFromTime:', dutyFromTime);
+    // console.log('dutyFromTime dutyFromTime:', dutyFromTime);
     const [dutyToTime, setDutyToTime] = React.useState(new Date());
     const [showDutyFrom, setShowDutyFrom] = React.useState(false);
     const [showDutyTo, setShowDutyTo] = React.useState(false);
@@ -596,10 +603,13 @@ const OnDutyScreen = () => {
                     />
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <TouchableOpacity onPress={() => {
-                        validateDuration();
-                        OnDutySubmitdata();
-                    }}
+                    <TouchableOpacity  onPress={() => {
+                        validateDuration()
+                        OnDutyApiSubmitapi()
+                            // if (validateDuration()) {
+                            //     OnDutyApiSubmitapi();
+                            // }
+                        }}
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',

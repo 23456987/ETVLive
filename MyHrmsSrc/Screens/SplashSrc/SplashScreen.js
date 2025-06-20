@@ -61,37 +61,14 @@ const SplashScreen = ({ navigation }) => {
 
       let jsonResponse = JSON.parse(responseText);
       await AsyncStorage.setItem('@userData', JSON.stringify(jsonResponse));
-console.log('jsonResponse:',jsonResponse);
+      console.log('jsonResponse:', jsonResponse);
 
-
-      switch (jsonResponse.status) {
-        case 1:
-          // navigation.navigate("dashboard", { userData: jsonResponse });
-          setTimeout(() => {
-            navigation.navigate("dashboard");
-          }, 1000);
-          // Alert.alert("Success", "Login Successfully");
-          break;
-        case 2:
-          Alert.alert("Login Failed", "Please contact HR");
-          navigation.navigate("login");
-          break;
-        case 3:
-          Alert.alert("Login Failed", "Missing Device ID or Invalid Credentials");
-          navigation.navigate("login");
-          break;
-        case 4:
-          Alert.alert("Login Failed", "Invalid Username and Password");
-          navigation.navigate("login");
-          break;
-        case 5:
-          Alert.alert("Login Failed", "Missing Location");
-          navigation.navigate("login");
-          break;
-        default:
-          Alert.alert("Login Failed", "Mobile app is not Activated");
-          navigation.navigate("login");
-          break;
+      if (jsonResponse.status === 1) {
+        setTimeout(() => {
+          navigation.navigate("dashboard");
+        }, 500);
+      } else {
+         navigation.navigate("login");
       }
     } catch (error) {
       log(crashlytics, "Splash Login Error occurred during API call");
