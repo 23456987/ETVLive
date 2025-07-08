@@ -78,7 +78,7 @@ const PunchScreen = () => {
                 setPunchData(json);
             } catch (error) {
                 log(crashlytics, "  PunchAttendance Get_punches Error occurred during API call");
-            recordError(crashlytics, error);
+                recordError(crashlytics, error);
                 console.log("PunchAttendance Fetch Error:", error);
             }
         };
@@ -114,7 +114,7 @@ const PunchScreen = () => {
         }
     };
 
-
+    const app_version = DeviceInfo.getVersion();
     const RenderHeaderView = React.useMemo(
         () => (
             <MainHeaderComponent
@@ -140,6 +140,7 @@ const PunchScreen = () => {
                         }} style={{ flexDirection: 'row', }}>
                             <IonArrow name="arrow-back-outline" size={25} color="#ffff" style={{ marginRight: 10 }} />
                             <Text style={{ color: '#ffff', fontSize: 20 }}>Punch Timings</Text>
+                            <Text style={{ color: '#ffff', fontSize: 10, marginTop: 10 }}> {app_version}</Text>
                         </TouchableOpacity>
                     </View>
                 }

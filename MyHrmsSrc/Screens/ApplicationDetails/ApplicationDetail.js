@@ -52,7 +52,7 @@ const ApplicationDetail = () => {
                 let url = '';
                 switch (applicationType) {
                     case 'On Duty':
-                        console.log('OnDuty ====>',Onduty_data_url);
+                        console.log('OnDuty ====>', Onduty_data_url);
                         url = Onduty_data_url;
                         break;
                     case 'Leave':
@@ -102,6 +102,7 @@ const ApplicationDetail = () => {
 
         fetchApplicationData();
     }, [dashUserId, fromdate, todate, applicationType]);
+    const app_version = DeviceInfo.getVersion();
 
     const RenderHeaderView = React.useMemo(
         () => (
@@ -128,6 +129,7 @@ const ApplicationDetail = () => {
                                     : applicationType === 'Leave' ? 'Leave'
                                         : applicationType === 'On Tour' ? 'On Tour'
                                             : ''}</Text>
+                            <Text style={{ color: '#ffff', fontSize: 10, marginTop: 10 }}> {app_version}</Text>
                         </TouchableOpacity>
                     </View>
                 }

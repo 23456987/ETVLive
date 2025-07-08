@@ -42,7 +42,7 @@ const AttendanceDetailsScreen = () => {
     const [Attendancedata, setAttendancedata] = React.useState([])
     const [dashUserId, setDashUserId] = React.useState('');
     console.log('AttendancedetailsdashUserId:', dashUserId);
-    
+
     React.useEffect(() => {
         const getUserData = async () => {
             const userDataString = await AsyncStorage.getItem('@userData');
@@ -118,6 +118,7 @@ const AttendanceDetailsScreen = () => {
             console.log("Attendance details Fetch Error:", error);
         }
     };
+    const app_version = DeviceInfo.getVersion();
 
     const RenderHeaderView = React.useMemo(
         () => (
@@ -144,6 +145,7 @@ const AttendanceDetailsScreen = () => {
                         }} style={{ flexDirection: 'row', }}>
                             <IonArrow name="arrow-back-outline" size={25} color="#ffff" style={{ marginRight: 10 }} />
                             <Text style={{ color: '#ffff', fontSize: 20 }}>Attendance Details</Text>
+                            <Text style={{ color: '#ffff', fontSize: 10, marginTop: 10 }}> {app_version}</Text>
                         </TouchableOpacity>
                     </View>
                 }

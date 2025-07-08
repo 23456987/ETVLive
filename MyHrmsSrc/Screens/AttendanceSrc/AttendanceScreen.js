@@ -54,6 +54,7 @@ const AttendanceScreen = () => {
       );
     }
   };
+  const app_version = DeviceInfo.getVersion();
   const RenderHeaderView = React.useMemo(
     () => (
       <MainHeaderComponent
@@ -80,6 +81,8 @@ const AttendanceScreen = () => {
               style={{ flexDirection: 'row' }}>
               <IonArrow name="arrow-back-outline" size={25} color="#ffff" style={{ marginRight: 10 }} />
               <Text style={{ color: '#ffff', fontSize: 20 }}>Attendance</Text>
+              <Text style={{ color: '#ffff', fontSize: 10, marginTop: 10 }}> {app_version}</Text>
+
             </TouchableOpacity>
           </View>
         }
@@ -124,7 +127,7 @@ const AttendanceScreen = () => {
         username: dashUserId,
         punch_time: '2025-02-22 4:44:15Pm',
         device_id: DeviceuniqueId,
-        location: location?.address,
+        location: location?.address?.address,
         image: Base64dataUri,
         longitude: location?.longitude,
         latitude: location?.latitude,
@@ -165,7 +168,7 @@ const AttendanceScreen = () => {
       log(crashlytics, "punch_data Error occurred during API call");
       recordError(crashlytics, error);
       console.log("PunchApiData Error:", error);
-      Alert.alert("Punch Failed", "Something went wrong. Please try again.");
+      Alert.alert("Punch Failed", "An error occurred while Punch submitting the data.");
     }
   };
 
@@ -182,7 +185,15 @@ const AttendanceScreen = () => {
     console.log('fetchAttendanceDashUserId:', DashUserId);
     setDashUserId(DashUserId);
   }
-
+  const handleRefreshLocation = async () => {
+    try {
+      console.log('currlocation getCurrentLocation');
+      const currlocation = await getCurrentLocation();
+      setLocation(currlocation);
+    } catch (err) {
+      console.warn('Refresh location failed:', err);
+    }
+  }
   const [location, setLocation] = React.useState(null);
   // console.log('location:', location?.address);
 
@@ -192,21 +203,29 @@ const AttendanceScreen = () => {
   const RenderBodyView = React.useMemo(
     () => (
       <View style={{ flex: 1, alignItems: 'center', }}>
-        <View
-          collapsable={true}
-          style={{
-            width: responsiveWidth(102), height: responsiveHeight(6),
-            justifyContent: 'space-between', alignSelf: 'center', marginHorizontal: 2,
-            paddingHorizontal: 5, paddingVertical: 2, backgroundColor: '#f9b93d',
-          }}>
-          <View collapsable={true} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 2, paddingHorizontal: 2, paddingVertical: 2, }}>
-            <IconMap name="map-marker-alt" size={20} color="#fff" style={{ marginLeft: 1 }} />
-
-            <Text style={{ fontSize: 12, width: responsiveWidth(80), }}>{location?.address}</Text>
-            <IconReload name="refresh-outline" size={25} color="#fff" style={{ marginRight: 5 }} />
-
+        {location?.address?.address ? (
+          <View
+            collapsable={true}
+            style={{
+              width: responsiveWidth(102), height: responsiveHeight(6),
+              alignSelf: 'center', marginHorizontal: 2,
+              paddingHorizontal: 5, paddingVertical: 2, backgroundColor: '#f9b93d',
+            }}
+          >
+            <View collapsable={true} style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: 2, paddingHorizontal: 2, paddingVertical: 2, }}>
+              <IconMap name="map-marker-alt" size={20} color="#fff" style={{ marginLeft: 15 }} />
+              <Text style={{ fontSize: 12, width: responsiveWidth(80), marginLeft: 14 }}>{location?.address?.address}</Text>
+            </View>
           </View>
-        </View>
+        ) : (
+          <View collapsable={true} style={{
+            flexDirection: 'row', alignItems: 'center', marginHorizontal: 2, paddingHorizontal: 2, paddingVertical: 2,
+            backgroundColor: '#f9b93d', width: responsiveWidth(102), height: responsiveHeight(6),
+          }}>
+            <IconMap name="map-marker-alt" size={20} color="#fff" style={{ marginLeft: 15 }} />
+            <Text style={{ fontSize: 12, width: responsiveWidth(80), marginLeft: 14 }}>Location Coordinates found But Address not found</Text>
+          </View>
+        )}
         <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: 25 }}>
           <Text style={{ fontSize: 20 }}>Choose Your Remote Mode</Text>
 

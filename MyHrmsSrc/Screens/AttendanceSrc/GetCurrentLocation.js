@@ -47,15 +47,18 @@ const getCurrentLocation = async () => {
 };
 
 const getAddressFromCoordinates = async (latitude, longitude) => {
+  const EXACT =EXACT
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
+      // `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
+      `https://api.eenadu.net/newmobileapis/getGEOOpenstreetmap.php?lat=${latitude}&lon=${longitude}&fetchtype=EXACT`
     );
     if (!response.ok) {
       console.log(`HTTP error! status in getAddressFromCoordinates: ${response.status}`);
     }
     const data = await response.json();
-    return data.display_name;
+    console.log('data:', data.address.address);    
+     return data.address; 
   } catch (error) {
     console.log('Error fetching address in getAddressFromCoordinates: ', error);
     return null;

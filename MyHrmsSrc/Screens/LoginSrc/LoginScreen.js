@@ -43,7 +43,7 @@ const LoginScreen = ({ navigation }) => {
   }
   const ReadDetails = async () => {
     const DeviceuniqueId = await DeviceInfo.getUniqueId();
-    // console.log('deviceUniqueId:', DeviceuniqueId);
+    console.log('deviceUniqueId:', DeviceuniqueId);
     setDeviceUniqueId(`${DeviceuniqueId}`);
   };
 
@@ -95,7 +95,7 @@ const LoginScreen = ({ navigation }) => {
           password: passWord,
           device_id: deviceUniqueId,
           app_version: app_version,
-          geoloc: location?.address,
+          geoloc: location?.address?.address,
           longitude: location?.longitude,
           latitude: location?.latitude,
         },

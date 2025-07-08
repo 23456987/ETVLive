@@ -12,3 +12,4 @@ export const Usertourduty_url = MAINBASEURL + 'usertourduty';
 export const Circulars_url = MAINBASEURL + 'circulars';
 export const Leavetypes_url = MAINBASEURL + 'leavetypes';
 export const days_check_url = MAINBASEURL + 'days_check';
+export const leave_Submit_url = MAINBASEURL + 'leave_Submit';

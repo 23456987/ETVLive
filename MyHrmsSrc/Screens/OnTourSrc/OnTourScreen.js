@@ -25,7 +25,7 @@ import { getCrashlytics, log, recordError } from '@react-native-firebase/crashly
 const OnTourScreen = () => {
     const navigation = useNavigation();
     const crashlytics = getCrashlytics(getApp());
-
+    const app_version = DeviceInfo.getVersion();
     const RenderHeaderView = React.useMemo(() =>
         <MainHeaderComponent
             ScreenRight={
@@ -45,6 +45,7 @@ const OnTourScreen = () => {
                         <IonArrow name="arrow-back-outline" size={25} color="#ffff" style={{ marginRight: 10 }} />
                     </TouchableOpacity>
                     <Text style={{ color: '#ffff', fontSize: 20 }}>On Tour</Text>
+                    <Text style={{ color: '#ffff', fontSize: 10, marginTop: 8 }}> {app_version}</Text>
                 </View>
             }
             ScreenLeft={
@@ -111,45 +112,27 @@ const OnTourScreen = () => {
             const json = await response.json();
             console.log('OnTour json:', json);
 
-            return json;
+            // return json;
+            if (json && json.status.toString() === "1") {
+                console.log("Success", json.errorDetails);
+                Alert.alert(
+                    "Success",
+                    json.errorDetails,
+                    [
+                        {
+                            text: "OK",
+                            onPress: () => navigation.navigate('dashboard'),
+                        },
+                    ]
+                );
+            } else {
+                console.log("On Tour Failed", json.errorDetails);
+                Alert.alert("On Tour Failed", json.errorDetails);
+            }
         } catch (error) {
             recordError(crashlytics, error);
             log(crashlytics, 'Usertourduty API failed to fetch data');
             console.log('OnTourApiError:', error);
-        }
-    };
-
-    const OnTourSubmitdata = async () => {
-        // console.log("DashUserId:", dashUserId);
-        // console.log("fromdate:", fromdate);
-        // console.log("todate:", todate);
-        // console.log("dutyFromTime:", formatDateTime(fromdate, dutyFromTime),);
-        // console.log("dutyToTime:", formatDateTime(todate, dutyToTime));
-        // console.log("leavedays:", leavedays);
-        // console.log('selectedLeave:', selectedLeave);
-        // console.log("hours:", hours);
-        // console.log("minutes:", minutes);
-        // console.log('placeOnDuty:', placeOnDuty);
-        // console.log('Purpose:', purpose);
-        if (!instructedBy || !dashUserId || !tourPlace || !fromdate || !todate || !dutyFromTime || !dutyToTime || !leavedays || !selectedLeave || !purpose || !advanceAmount || !amountInWords) {
-            Alert.alert("Please fill all the required fields.");
-            return;
-        }
-        try {
-            const response = await OnTourSubmitApi();
-            console.log('OnTourSubmitApiResponse:', response);
-            if (response) {
-                Alert.alert(
-                    "Success",
-                    "OnTour data submitted successfully!",
-                    [{ text: "OK", onPress: backAction }]
-                );
-            } else {
-                Alert.alert("Failed to OnTour data submit. Please try again.");
-            }
-        } catch (error) {
-            console.error("OnTour error:", error);
-            Alert.alert("An error occurred while OnTour.");
         }
     };
 
@@ -505,8 +488,29 @@ const OnTourScreen = () => {
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <TouchableOpacity onPress={() => {
-                        validateDuration();
-                        OnTourSubmitdata();
+                        const { hours, minutes } = calculateDuration();
+                        const totalMinutes = hours * 60 + minutes;
+
+                        if (totalMinutes === 0) {
+                            Alert.alert("Invalid Time", "Please select a valid From and To time.");
+                            return;
+                        }
+
+                        if (selectedLeave === 1 && totalMinutes < 270) {
+                            Alert.alert(
+                                "Insufficient Time",
+                                "Full Day requires at least 4 hours and 30 minutes.",
+                                [
+                                    {
+                                        text: "Fill Details",
+                                        style: "cancel",
+                                    },
+                                ]
+                            );
+                            return;
+                        }
+
+                        OnTourSubmitApi();
                     }}
                         style={{
                             flexDirection: 'row',

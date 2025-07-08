@@ -13,7 +13,7 @@ const SplashScreen = ({ navigation }) => {
   const crashlytics = getCrashlytics(getApp());
 
   // const [location, setLocation] = React.useState(null);
-  // console.log('location location:',location?.address);
+  // console.log('location location:',location?.address?.address);
 
   const [showLoader, setShowLoader] = React.useState(false); // added loader state
   // React.useEffect(() => {
@@ -28,10 +28,10 @@ const SplashScreen = ({ navigation }) => {
     const PassWord = await AsyncStorage.getItem('@passWord');
     // console.log('PassWord:', PassWord);
     const DeviceUniqueId = await AsyncStorage.getItem('@deviceUniqueId');
-    // console.log('DeviceUniqueId:', DeviceUniqueId);
+    console.log('DeviceUniqueId:', DeviceUniqueId);
     const app_version = DeviceInfo.getVersion();
     // console.log('version',app_version);
-    console.log('Splash location:', currLocation?.address);
+    console.log('Splash location:', currLocation?.address,currLocation?.longitude,currLocation?.latitude);
     try {
       const requestBody = {
         params: {
@@ -39,7 +39,7 @@ const SplashScreen = ({ navigation }) => {
           password: PassWord,
           device_id: DeviceUniqueId,
           app_version: app_version,
-          geoloc: currLocation?.address,
+          geoloc: currLocation?.address?.address,
           longitude: currLocation?.longitude,
           latitude: currLocation?.latitude,
         },
@@ -66,7 +66,7 @@ const SplashScreen = ({ navigation }) => {
       if (jsonResponse.status === 1) {
         setTimeout(() => {
           navigation.navigate("dashboard");
-        }, 500);
+        }, 200);
       } else {
          navigation.navigate("login");
       }

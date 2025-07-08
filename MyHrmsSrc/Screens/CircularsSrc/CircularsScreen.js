@@ -1,5 +1,5 @@
 
-import { View, Text, TouchableOpacity,FlatList,ActivityIndicator } from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
@@ -20,7 +20,8 @@ import { getCrashlytics, log, recordError } from '@react-native-firebase/crashly
 const CircularsScreen = () => {
     const navigation = useNavigation();
     const crashlytics = getCrashlytics(getApp());
-    
+    const app_version = DeviceInfo.getVersion();
+
     const RenderHeaderView = React.useMemo(
         () => (
             <MainHeaderComponent
@@ -37,15 +38,16 @@ const CircularsScreen = () => {
                             paddingVertical: 2,
                         }}
                     >
-                        <TouchableOpacity onPress={() => { 
-                             if (navigation.canGoBack()) { 
-                                 navigation.goBack(); 
-                             } else { 
-                                 navigation.dispatch(StackActions.replace('dashboard')); 
-                             }
-                         }} style={{ flexDirection: 'row', }}>
+                        <TouchableOpacity onPress={() => {
+                            if (navigation.canGoBack()) {
+                                navigation.goBack();
+                            } else {
+                                navigation.dispatch(StackActions.replace('dashboard'));
+                            }
+                        }} style={{ flexDirection: 'row', }}>
                             <IonArrow name="arrow-back-outline" size={25} color="#ffff" style={{ marginRight: 10 }} />
                             <Text style={{ color: '#ffff', fontSize: 20 }}>Circulars Details</Text>
+                            <Text style={{ color: '#ffff', fontSize: 10, marginTop: 10 }}> {app_version}</Text>
                         </TouchableOpacity>
                     </View>
                 }
@@ -62,86 +64,86 @@ const CircularsScreen = () => {
         ),
         []
     );
-const [circularsdata,setCircularsData]=React.useState('');
-// console.log('circularsdata:',circularsdata);
+    const [circularsdata, setCircularsData] = React.useState('');
+    // console.log('circularsdata:',circularsdata);
 
-const [refreshing, setRefreshing] = React.useState(false);
-const [loading, setLoading] = React.useState(true);
+    const [refreshing, setRefreshing] = React.useState(false);
+    const [loading, setLoading] = React.useState(true);
 
-const CircularsApi = async () => {
-    try {
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
-        const userDataString = await AsyncStorage.getItem('@userData');
-        const userData = userDataString != null ? JSON.parse(userDataString) : null;
-        const DashUserId = userData?.data?.userid;
+    const CircularsApi = async () => {
+        try {
+            const DeviceuniqueId = await DeviceInfo.getUniqueId();
+            const userDataString = await AsyncStorage.getItem('@userData');
+            const userData = userDataString != null ? JSON.parse(userDataString) : null;
+            const DashUserId = userData?.data?.userid;
 
-        const requestBody = JSON.stringify({
-            params: {
-                username: DashUserId,
-                device_id: DeviceuniqueId,
-            },
-        });
+            const requestBody = JSON.stringify({
+                params: {
+                    username: DashUserId,
+                    device_id: DeviceuniqueId,
+                },
+            });
 
-        log(crashlytics, `CircularsApi calling URL: ${Circulars_url} with body: ${requestBody}`);
+            log(crashlytics, `CircularsApi calling URL: ${Circulars_url} with body: ${requestBody}`);
 
-        const response = await fetch(`${Circulars_url}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: requestBody,
-        });
+            const response = await fetch(`${Circulars_url}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: requestBody,
+            });
 
-        const json = await response.json();
-        // console.log('circulars json',json);
-        
-        setCircularsData(json);
-    } catch (error) {
-        console.log('CircularsApi Error:', error);
-        recordError(crashlytics, error);
-        log(crashlytics, 'Circulars API failed to fetch data');
-    } finally {
-        setLoading(false);
-        setRefreshing(false);
-    }
-};
+            const json = await response.json();
+            // console.log('circulars json',json);
+
+            setCircularsData(json);
+        } catch (error) {
+            console.log('CircularsApi Error:', error);
+            recordError(crashlytics, error);
+            log(crashlytics, 'Circulars API failed to fetch data');
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
+    };
 
 
     React.useEffect(() => {
         CircularsApi()
     }, [])
 
-    const RenderCircularsData =React.useCallback(({item,index})=>{
+    const RenderCircularsData = React.useCallback(({ item, index }) => {
         // console.log('catg',item.catg);
-        
-return(
-    <>
-    <CircularsView
-    Circulartitle={item.title}
-    Circularentrydate={item.entrydate}
-    Circularfilename={item.filename}
-    Circularcatg={item.catg}
-    />
-    </>
-)
-    },[])
+
+        return (
+            <>
+                <CircularsView
+                    Circulartitle={item.title}
+                    Circularentrydate={item.entrydate}
+                    Circularfilename={item.filename}
+                    Circularcatg={item.catg}
+                />
+            </>
+        )
+    }, [])
     const onRefresh = () => {
         setRefreshing(true);
         CircularsApi();
     };
     const RenderFlatListView = React.useMemo(() => (
         <View>
-        {loading ? (
-            <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 20 }} />
-        ) : (
-            <FlatList
-                data={circularsdata?.message}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={RenderCircularsData}
-                onRefresh={onRefresh}
-                refreshing={refreshing}
-            />
-        )}
-    </View>
-        ), [circularsdata,])
+            {loading ? (
+                <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 20 }} />
+            ) : (
+                <FlatList
+                    data={circularsdata?.message}
+                    keyExtractor={(item, index) => index.toString()}
+                    renderItem={RenderCircularsData}
+                    onRefresh={onRefresh}
+                    refreshing={refreshing}
+                />
+            )}
+        </View>
+    ), [circularsdata,])
 
 
     return (

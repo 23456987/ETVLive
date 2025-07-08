@@ -1,66 +1,80 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Linking, Button } from 'react-native';
-import { useRoute } from '@react-navigation/native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+  SafeAreaView,
+} from 'react-native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { WebView } from 'react-native-webview';
+import IconClose from 'react-native-vector-icons/Ionicons';
 
 const CircularsWebView = () => {
   const route = useRoute();
+  const navigation = useNavigation(); 
   const { Circularfilename, Circulartitle } = route.params;
 
-  const isPDF = Circularfilename.toLowerCase().endsWith('.pdf');
+  // crude file‑type check
+  const isPDF = Circularfilename?.toLowerCase().trim().endsWith('.pdf');
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>{Circulartitle}</Text>
+    <SafeAreaView style={styles.container}>
+      {/* header */}
+      <View style={styles.headerRow}>
+        <Text numberOfLines={2} style={styles.title}>
+          {Circulartitle}
+        </Text>
 
-      {isPDF ? (
-        <WebView
-          source={{
-            uri: `https://docs.google.com/gview?embedded=true&url=${Circularfilename}`,
-          }}
-          startInLoadingState={true}
-          renderLoading={() => (
-            <ActivityIndicator size="large" color="#0000ff" style={styles.loader} />
-          )}
-          style={styles.webview}
-        />
-      ) : (
-        <WebView
-          source={{ uri: Circularfilename }}
-          startInLoadingState={true}
-          renderLoading={() => (
-            <ActivityIndicator size="large" color="#0000ff" style={styles.loader} />
-          )}
-          style={styles.webview}
-        />
-      )}
-    </View>
+        <TouchableOpacity
+          style={styles.closeBtn}
+          onPress={() => navigation.navigate('circulars')}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <IconClose name="close-circle-outline" size={35} color="#4674ed" />
+        </TouchableOpacity>
+      </View>
+
+      {/* web view */}
+      <WebView
+        source={{
+          uri: isPDF
+            ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(
+                Circularfilename
+              )}`
+            : Circularfilename,
+        }}
+        startInLoadingState
+        renderLoading={() => (
+          <ActivityIndicator size="large" style={styles.loader} />
+        )}
+        style={styles.webview}
+      />
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: 40,
-    backgroundColor: '#fff',
+  container: { flex: 1, backgroundColor: '#fff' },
+
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    marginBottom: 5,
   },
-  header: {
+  title: {
+    flex: 1,
     fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginBottom: 10,
-    paddingHorizontal: 10,
+    paddingRight: 45,
   },
-  webview: {
-    flex: 1,
-    marginHorizontal: 10,
-  },
-  loader: {
-    marginTop: 20,
-  },
-  buttonContainer: {
-    padding: 10,
-  },
+  closeBtn: { position: 'absolute', right: 10, top: 10, zIndex: 1 },
+  webview: { flex: 1, marginHorizontal: 10 },
+  loader: { marginTop: 20 },
 });
 
 export default CircularsWebView;

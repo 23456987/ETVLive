@@ -30,6 +30,7 @@ const OnDutyScreen = () => {
     const route = useRoute();
     const [dashUserId, setDashUserId] = React.useState('');
     // console.log('OnDutydashUserId:', dashUserId);
+    const app_version = DeviceInfo.getVersion();
 
     const RenderHeaderView = React.useMemo(() =>
         <MainHeaderComponent
@@ -57,6 +58,7 @@ const OnDutyScreen = () => {
 
                     </TouchableOpacity>
                     <Text style={{ color: '#ffff', fontSize: 20 }}>On Duty</Text>
+                    <Text style={{ color: '#ffff', fontSize: 10, marginTop: 8 }}> {app_version}</Text>
                 </View>
             }
             ScreenLeft={
@@ -127,7 +129,7 @@ const OnDutyScreen = () => {
             no_of_hrs: formattedHours,
             place: placeOnDuty,
             purpose: purpose,
-            geoloc: location?.address,
+            geoloc: location?.address?.address,
             longitude: location?.longitude,
             latitude: location?.latitude,
             device_id: DeviceuniqueId,
@@ -152,7 +154,7 @@ const OnDutyScreen = () => {
             console.log('onduty API Response:', json);
 
             if (json && json.status.toString() === "1") {
-                  console.log("Success",json.errorDetails);
+                console.log("Success", json.errorDetails);
                 Alert.alert(
                     "Success",
                     json.errorDetails,
@@ -164,7 +166,7 @@ const OnDutyScreen = () => {
                     ]
                 );
             } else {
-                console.log("On Duty Failed",json.errorDetails);                
+                console.log("On Duty Failed", json.errorDetails);
                 Alert.alert("On Duty Failed", json.errorDetails);
             }
         } catch (error) {
@@ -603,12 +605,31 @@ const OnDutyScreen = () => {
                     />
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <TouchableOpacity  onPress={() => {
-                        validateDuration()
-                        OnDutyApiSubmitapi()
-                            // if (validateDuration()) {
-                            //     OnDutyApiSubmitapi();
-                            // }
+                    <TouchableOpacity
+                        onPress={() => {
+                            const { hours, minutes } = calculateDuration();
+                            const totalMinutes = hours * 60 + minutes;
+
+                            if (totalMinutes === 0) {
+                                Alert.alert("Invalid Time", "Please select a valid From and To time.");
+                                return;
+                            }
+
+                            if (selectedLeave === 1 && totalMinutes < 270) {
+                                Alert.alert(
+                                    "Insufficient Time",
+                                    "Full Day requires at least 4 hours and 30 minutes.",
+                                    [
+                                        {
+                                            text: "Fill Details",
+                                            style: "cancel",
+                                        },
+                                    ]
+                                );
+                                return;
+                            }
+
+                            OnDutyApiSubmitapi(); // Only submit when duration is valid
                         }}
                         style={{
                             flexDirection: 'row',
@@ -621,11 +642,13 @@ const OnDutyScreen = () => {
                             height: responsiveHeight(5),
                             width: responsiveWidth(35),
                             paddingHorizontal: 10,
-                            marginVertical: 10, marginRight: 20
-                        }}>
+                            marginVertical: 10,
+                            marginRight: 20,
+                        }}
+                    >
                         <Text style={{ fontSize: 18, color: '#fff' }}>Submit</Text>
-
                     </TouchableOpacity>
+
                     <TouchableOpacity
                         onPress={clearFormData}  // Clear all form data
                         style={{

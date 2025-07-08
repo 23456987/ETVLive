@@ -116,6 +116,7 @@ const DashBoardScreen = () => {
             LeaveApi();
         }
     }, [dashUserId]);
+    const app_version = DeviceInfo.getVersion();
     const RenderHeaderView = React.useMemo(
         () => (
             <MainHeaderComponent
@@ -133,6 +134,8 @@ const DashBoardScreen = () => {
 
                         </TouchableOpacity>
                         <Text style={{ color: '#ffff', fontSize: 20 }}>DashBoard</Text>
+                        <Text style={{ color: '#ffff', fontSize: 10,marginTop:8 }}> {app_version}</Text>
+
                     </View>
                 }
                 ScreenLeft={
@@ -226,7 +229,7 @@ const DashBoardScreen = () => {
         <View style={{ flex: 0.2 }}>
             <View style={{ alignItems: 'center', justifyContent: 'center', borderWidth: 2, width: responsiveWidth(93), height: responsiveHeight(11), borderRadius: 15, borderColor: '#4674ed', marginTop: -40, marginLeft: 15, }}>
                 <View>
-                    <Text style={{ fontSize: 18, color: '#4674ed', fontFamily: 'Poppins-Bold',fontWeight: 'bold',}}> Available Leaves </Text>
+                    <Text style={{ fontSize: 18, color: '#4674ed', fontFamily: 'Poppins-Bold', fontWeight: 'bold', }}> Available Leaves </Text>
                 </View>
                 <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'row', width: responsiveWidth(93), height: responsiveHeight(6), borderRadius: 15, borderColor: '#4674ed', marginLeft: 15, }}>
 
