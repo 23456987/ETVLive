@@ -34,6 +34,7 @@ const AttendanceScreen = () => {
   const [selectedOption, setSelectedOption] = React.useState(null);
   const route = useRoute();
   const crashlytics = getCrashlytics(getApp());
+  const viewShotRef = React.useRef(null);
   // const userData = route.params?.userData;
   // console.log('route.params?', route.params);
 
@@ -122,12 +123,13 @@ const AttendanceScreen = () => {
       Alert.alert("Punch Failed", "Please upload image!");
       return;
     }
+    const address =location?.address?.address ? location?.address?.address : null;
     const requestBody = {
       params: {
         username: dashUserId,
         punch_time: '2025-02-22 4:44:15Pm',
         device_id: DeviceuniqueId,
-        location: location?.address?.address,
+        location: address,
         image: Base64dataUri,
         longitude: location?.longitude,
         latitude: location?.latitude,
@@ -185,17 +187,17 @@ const AttendanceScreen = () => {
     console.log('fetchAttendanceDashUserId:', DashUserId);
     setDashUserId(DashUserId);
   }
-  const handleRefreshLocation = async () => {
-    try {
-      console.log('currlocation getCurrentLocation');
-      const currlocation = await getCurrentLocation();
-      setLocation(currlocation);
-    } catch (err) {
-      console.warn('Refresh location failed:', err);
-    }
-  }
+  // const handleRefreshLocation = async () => {
+  //   try {
+  //     console.log('currlocation getCurrentLocation');
+  //     const currlocation = await getCurrentLocation();
+  //     setLocation(currlocation);
+  //   } catch (err) {
+  //     console.warn('Refresh location failed:', err);
+  //   }
+  // }
   const [location, setLocation] = React.useState(null);
-  // console.log('location:', location?.address);
+  console.log('location:', location?.address?.address);
 
   const now = new Date();
   const formattedDate = format(now, "hh:mm a")
