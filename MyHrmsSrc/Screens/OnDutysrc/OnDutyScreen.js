@@ -63,7 +63,7 @@ const OnDutyScreen = () => {
             }
             ScreenLeft={
                 <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '40%' }}>
-                    <Ionicon name="notifications-outline" size={22} color="#ffff" style={{ marginLeft: 20 }} />
+                 
 
                     {/* <TouchableOpacity onPress={() => { navigation.navigate('profile') }}>
                         <Icon name="user" size={20} color="#ffff" style={{ marginLeft: 20 }} />

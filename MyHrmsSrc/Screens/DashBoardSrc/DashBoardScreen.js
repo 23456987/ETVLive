@@ -117,45 +117,59 @@ const DashBoardScreen = () => {
         }
     }, [dashUserId]);
     const app_version = DeviceInfo.getVersion();
-    const RenderHeaderView = React.useMemo(
-        () => (
-            <MainHeaderComponent
-                ScreenRight={
-                    <View collapsable={true}
-                        style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between', alignItems: 'center',
-                            marginHorizontal: 2, marginVertical: 2, paddingHorizontal: 2, paddingVertical: 2,
-                        }}>
-                        <TouchableOpacity style={{}}
-                        //   onPress={() => navigation.navigate('sidemenu')}
-                        >
-                            <Iconbars name="bars" size={25} color="#ffff" style={{ marginRight: 10 }} />
+const RenderHeaderView = React.useMemo(
+  () => (
+    <MainHeaderComponent
+      ScreenRight={
+        <View
+          collapsable={true}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flex: 1,
+            marginLeft: 12, // ✅ slight right shift (responsive)
+          }}
+        >
+          <Text style={{ color: '#fff', fontSize: 20, fontWeight: '600' }}>
+            DashBoard
+          </Text>
 
-                        </TouchableOpacity>
-                        <Text style={{ color: '#ffff', fontSize: 20 }}>DashBoard</Text>
-                        <Text style={{ color: '#ffff', fontSize: 10,marginTop:8 }}> {app_version}</Text>
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: 10,
+              marginLeft: 6,
+              marginTop: 6,
+            }}
+          >
+            {app_version}
+          </Text>
+        </View>
+      }
 
-                    </View>
-                }
-                ScreenLeft={
-                    <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '40%' }}>
+      ScreenLeft={
+        <View
+          collapsable={true}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            paddingRight: 12,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => navigation.navigate('profile', { userData })}
+          >
+            <Icon name="user" size={20} color="#fff" />
+          </TouchableOpacity>
+        </View>
+      }
+    />
+  ),
+  [app_version, navigation, userData]
+);
 
-                        <TouchableOpacity
-                        //  onPress={() => navigation.navigate('camera')}
-                        >
-                            <Ionicon name="notifications-outline" size={25} color="#ffff" style={{ marginLeft: 20 }} />
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => navigation.navigate('profile', { userData })}>
-                            <Icon name="user" size={20} color="#ffff" style={{ marginLeft: 20 }} />
-                        </TouchableOpacity>
-
-                    </View>
-                }
-            />
-        ),
-        []
-    );
 
     const RederDashBoardData = React.useCallback(({ item, index }) => {
         return (

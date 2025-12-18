@@ -47,7 +47,7 @@ const getCurrentLocation = async () => {
 };
 
 const getAddressFromCoordinates = async (latitude, longitude) => {
-  const EXACT =EXACT
+  const EXACT = EXACT
   try {
     const response = await fetch(
       // `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
@@ -57,8 +57,8 @@ const getAddressFromCoordinates = async (latitude, longitude) => {
       console.log(`HTTP error! status in getAddressFromCoordinates: ${response.status}`);
     }
     const data = await response.json();
-    console.log('data:', data.address.address);    
-     return data.address; 
+    console.log('data:', data.address.address);
+    return data.address;
   } catch (error) {
     console.log('Error fetching address in getAddressFromCoordinates: ', error);
     return null;

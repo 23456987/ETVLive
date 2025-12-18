@@ -53,7 +53,7 @@ const CircularsScreen = () => {
                 }
                 ScreenLeft={
                     <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '30%' }}>
-                        <Ionicon name="notifications-outline" size={25} color="#ffff" style={{ marginLeft: 20 }} />
+                 
 
                         {/* <TouchableOpacity onPress={() => navigation.navigate('profile')}>
                             <Icon name="user" size={20} color="#ffff" style={{ marginLeft: 20 }} />

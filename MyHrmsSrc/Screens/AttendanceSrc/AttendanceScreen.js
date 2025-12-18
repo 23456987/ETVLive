@@ -17,7 +17,6 @@ import Ionbusiness from 'react-native-vector-icons/Ionicons';
 import Ionbriefcase from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
 import IconMap from 'react-native-vector-icons/FontAwesome5';
-import { AttendanceDetailsSliceapi } from '../../Slice&NetworkApi/AttendanceDetailsSliceapi';
 import DeviceInfo from 'react-native-device-info';
 import { useDispatch, useSelector } from 'react-redux';
 import getCurrentLocation from './GetCurrentLocation';
@@ -35,13 +34,7 @@ const AttendanceScreen = () => {
   const route = useRoute();
   const crashlytics = getCrashlytics(getApp());
   const viewShotRef = React.useRef(null);
-  // const userData = route.params?.userData;
-  // console.log('route.params?', route.params);
 
-  // console.log('userData===>', userData);
-  // const { DashUserId, userData } = route.params || {};
-  // console.log('DashUserId:', DashUserId);
-  // console.log('AttendanceuserData===>', userData);
   const { Base64dataUri, capturedImage, } = route.params || {};
 
   const backAction = () => {
@@ -89,7 +82,7 @@ const AttendanceScreen = () => {
         }
         ScreenLeft={
           <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '40%' }}>
-            <Ionicon name="notifications-outline" size={25} color="#ffff" style={{ marginLeft: 20 }} />
+         
 
             {/* <TouchableOpacity onPress={() => navigation.navigate('profile')}>
               <Icon name="user" size={20} color="#ffff" style={{ marginLeft: 20 }} />
@@ -187,15 +180,7 @@ const AttendanceScreen = () => {
     console.log('fetchAttendanceDashUserId:', DashUserId);
     setDashUserId(DashUserId);
   }
-  // const handleRefreshLocation = async () => {
-  //   try {
-  //     console.log('currlocation getCurrentLocation');
-  //     const currlocation = await getCurrentLocation();
-  //     setLocation(currlocation);
-  //   } catch (err) {
-  //     console.warn('Refresh location failed:', err);
-  //   }
-  // }
+
   const [location, setLocation] = React.useState(null);
   console.log('location:', location?.address?.address);
 

@@ -1,4 +1,4 @@
-package com.myhrms
+package com.etvbharat.myhrms
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

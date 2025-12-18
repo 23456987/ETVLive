@@ -219,7 +219,7 @@ const LeaveAppilication = () => {
             }
             ScreenLeft={
                 <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '30%' }}>
-                    <Ionicon name="notifications-outline" size={22} color="#ffff" style={{ marginLeft: 10 }} />
+                   
                 </View>
             }
         />

@@ -34,6 +34,11 @@ local.properties
 *.keystore
 !debug.keystore
 
+
+# Keystore files
+*.jks
+*.keystore
+
 # node.js
 #
 node_modules/
@@ -72,3 +77,10 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Keystore files
+android/app/etvbharathrms_keystore.jks
+*.jks
+
+# Local Gradle properties (contains passwords)
+android/gradle.properties

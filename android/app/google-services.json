@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:432468110133:android:1adee4d7867985fe49fa7c",
+        "mobilesdk_app_id": "1:432468110133:android:d938e9360eff7fa049fa7c",
         "android_client_info": {
-          "package_name": "com.myhrms"
+          "package_name": "com.etvbharat.myhrms"
         }
       },
       "oauth_client": [],
