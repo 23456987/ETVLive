@@ -2,8 +2,7 @@ import { View, Text, TouchableOpacity, FlatList, Modal, } from 'react-native'
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
-import Ionicon from 'react-native-vector-icons/Ionicons';
-import MainFooterComponent from '../../HeaderComponents/MainFooterComponent';
+import { getDeviceId } from '../../utils/deviceId';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import IonArrow from 'react-native-vector-icons/Ionicons';
@@ -17,6 +16,7 @@ import IconClose from 'react-native-vector-icons/Ionicons';
 import { Attendancedetails_url } from '../../NetWorkFile/ApiLink';
 import { getApp } from '@react-native-firebase/app';
 import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+
 
 const AttendanceDetailsScreen = () => {
     const navigation = useNavigation();
@@ -58,7 +58,8 @@ const AttendanceDetailsScreen = () => {
 
     React.useEffect(() => {
         const fetchAttendance = async () => {
-            const DeviceuniqueId = await DeviceInfo.getUniqueId();
+            const DeviceuniqueId = await getDeviceId();
+
             console.log('DeviceuniqueId:', DeviceuniqueId);
 
             const params = {
@@ -90,7 +91,8 @@ const AttendanceDetailsScreen = () => {
     }, [dashUserId,]);
 
     const SubmitfetchAttendance = async () => {
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+        const DeviceuniqueId = await getDeviceId();
+
         console.log('DeviceuniqueId:', DeviceuniqueId);
 
         const params = {
@@ -342,20 +344,27 @@ const AttendanceDetailsScreen = () => {
         );
     }, []);
 
-    const RenderFlatListViews = React.useMemo(() => (
-        <View style={{}}>
-            <FlatList
-                data={Attendancedata?.data}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={RederAttendanceData}
-                ListEmptyComponent={
-                    <View style={{ alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-                        <Text style={{ fontSize: 16, color: '#666' }}>No punch records found</Text>
-                    </View>
-                }
-            />
-        </View>
-    ), [Attendancedata,])
+  const RenderFlatListViews = React.useMemo(() => (
+    <FlatList
+        data={Attendancedata?.data || []}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={RederAttendanceData}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+
+        contentContainerStyle={{
+            paddingBottom: responsiveHeight(3),
+        }}
+
+        ListEmptyComponent={
+            <View style={{ alignItems: 'center', padding: 20 }}>
+                <Text style={{ fontSize: 16, color: '#666' }}>
+                    No punch records found
+                </Text>
+            </View>
+        }
+    />
+), [Attendancedata]);
 
     const RenderBodyView = React.useMemo(() => (
         <View style={{ flex: 1, backgroundColor: '#eaf6fa' }}>
@@ -370,7 +379,7 @@ const AttendanceDetailsScreen = () => {
         <>
             <ScreenComponentView
                 MainHeadingChild={RenderHeaderView}
-                MainBodyChild={RenderBodyView}
+                MainBodyChild={RenderFlatListViews}
             />
             <Modal
                 animationType="slide"

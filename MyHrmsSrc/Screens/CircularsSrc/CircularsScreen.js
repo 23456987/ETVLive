@@ -3,13 +3,10 @@ import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
-import Ionicon from 'react-native-vector-icons/Ionicons';
-
+import { getDeviceId } from '../../utils/deviceId';
 import { useNavigation } from '@react-navigation/native';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
-
+import { responsiveHeight} from 'react-native-responsive-dimensions';
 import IonArrow from 'react-native-vector-icons/Ionicons';
-
 import CircularsView from './CircularsView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DeviceInfo from 'react-native-device-info';
@@ -72,7 +69,8 @@ const CircularsScreen = () => {
 
     const CircularsApi = async () => {
         try {
-            const DeviceuniqueId = await DeviceInfo.getUniqueId();
+         const DeviceuniqueId = await getDeviceId();
+
             const userDataString = await AsyncStorage.getItem('@userData');
             const userData = userDataString != null ? JSON.parse(userDataString) : null;
             const DashUserId = userData?.data?.userid;
@@ -129,21 +127,49 @@ const CircularsScreen = () => {
         setRefreshing(true);
         CircularsApi();
     };
-    const RenderFlatListView = React.useMemo(() => (
-        <View>
-            {loading ? (
-                <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 20 }} />
-            ) : (
-                <FlatList
-                    data={circularsdata?.message}
-                    keyExtractor={(item, index) => index.toString()}
-                    renderItem={RenderCircularsData}
-                    onRefresh={onRefresh}
-                    refreshing={refreshing}
-                />
-            )}
-        </View>
-    ), [circularsdata,])
+const RenderFlatListView = React.useMemo(() => {
+    return (
+        <FlatList
+            data={circularsdata?.message || []}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={RenderCircularsData}
+
+            onRefresh={onRefresh}
+            refreshing={refreshing}
+
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+
+            contentContainerStyle={{
+                paddingBottom: responsiveHeight(3),
+            }}
+
+            ListEmptyComponent={
+                !loading && (
+                    <Text
+                        style={{
+                            textAlign: 'center',
+                            marginTop: responsiveHeight(5),
+                            color: '#777',
+                        }}
+                    >
+                        No circulars available
+                    </Text>
+                )
+            }
+
+            ListFooterComponent={
+                loading ? (
+                    <ActivityIndicator
+                        size="large"
+                        color="#0000ff"
+                        style={{ marginVertical: 20 }}
+                    />
+                ) : null
+            }
+        />
+    );
+}, [circularsdata, loading, refreshing]);
 
 
     return (

@@ -1,46 +1,40 @@
-import React from "react";
-import { View } from "react-native";
-import LinearGradient from "react-native-linear-gradient";
-import {
-  responsiveHeight,
-  responsiveWidth,
-} from "react-native-responsive-dimensions";
+import React from 'react';
+import { View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const MainFooterComponent = ({ ScreenRight, ScreenLeft, ScreenMiddle }) => {
+const FOOTER_HEIGHT = 70;
+
+const MainFooterComponent = ({ ScreenRight, ScreenMiddle, ScreenLeft }) => {
+  const insets = useSafeAreaInsets();
+
   return (
-    <LinearGradient
-      colors={["#f03435", "#b21617"]}
-      start={{ x: 1, y: 0 }}
-      end={{ x: 1.0, y: 1 }}
-      style={{
-        marginBottom: 10,
-        width: responsiveWidth(95),
-        height: responsiveHeight(8),
-        justifyContent: "space-around",
-        alignSelf: "center",
-        marginHorizontal: 2,
-        paddingHorizontal: 5,
-        paddingVertical: 2,
-        borderRadius: 25,
-      }}
-    >
-      <View
-        collapsable={true}
+    <View style={{ paddingBottom: insets.bottom }}>
+      <LinearGradient
+        colors={['#f03435', '#b21617']}
+        start={{ x: 1, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginHorizontal: 2,
-          marginVertical: 2,
-          paddingHorizontal: 2,
-          paddingVertical: 2,
+          height: FOOTER_HEIGHT,
+          marginHorizontal: 16,
+          borderRadius: 35,
+          justifyContent: 'center',
+          paddingHorizontal: 24,
         }}
       >
-        <View>{ScreenRight}</View>
-        <View>{ScreenMiddle}</View>
-        <View>{ScreenLeft}</View>
-      </View>
-    </LinearGradient>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <View>{ScreenRight}</View>
+          <View>{ScreenMiddle}</View>
+          <View>{ScreenLeft}</View>
+        </View>
+      </LinearGradient>
+    </View>
   );
 };
 

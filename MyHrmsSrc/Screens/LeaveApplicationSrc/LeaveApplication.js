@@ -3,8 +3,6 @@ import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
 import IonArrow from 'react-native-vector-icons/Ionicons';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import Ionicon from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { responsiveHeight, responsiveWidth, } from 'react-native-responsive-dimensions';
 import Icons from 'react-native-vector-icons/FontAwesome5';
@@ -15,6 +13,7 @@ import DatePicker from 'react-native-date-picker';
 import { Dropdown } from 'react-native-element-dropdown';
 import { days_check_url, Leavetypes_url, leave_Submit_url } from '../../NetWorkFile/ApiLink';
 import DeviceInfo from 'react-native-device-info';
+import { getDeviceId } from '../../utils/deviceId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { log } from '@react-native-firebase/crashlytics';
 
@@ -35,13 +34,11 @@ const LeaveAppilication = () => {
                 };
             });
     }, [leaveData]);
+    console.log('leaveOptions:', leaveOptions);
 
     const [leaveSubmitData, setLeaveSubmitData] = React.useState('');
     console.log('leaveSubmitData:', leaveSubmitData);
     const route = useRoute();
-    // const { DashUserId } = route.params || {};
-    // console.log('DashUserId:', DashUserId);
-
     const [dashUserId, setDashUserId] = React.useState('');
     console.log('leavedashUserId:', dashUserId);
 
@@ -57,7 +54,8 @@ const LeaveAppilication = () => {
     }, []);
 
     const LeaveSubmitApi = async () => {
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+       const DeviceuniqueId = await getDeviceId();
+
         console.log('DeviceuniqueId:', DeviceuniqueId);
 
         const params = {
@@ -114,7 +112,8 @@ const LeaveAppilication = () => {
     };
     const LeaveApi = async () => {
         console.log('Leavetypes_url:', Leavetypes_url);
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+      const DeviceuniqueId = await getDeviceId();
+
         console.log('leaveDeviceuniqueId::', DeviceuniqueId);
         try {
             const requestBody = {
@@ -141,7 +140,8 @@ const LeaveAppilication = () => {
         }
     }
     const DaysCheckApi = async () => {
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+  const DeviceuniqueId = await getDeviceId();
+
         console.log('leaveDeviceuniqueId::', DeviceuniqueId);
         try {
             const requestBody = {
@@ -253,9 +253,11 @@ const LeaveAppilication = () => {
 
     const [selectedLeave, setSelectedLeave] = React.useState(1);
     console.log('selectedLeave:', selectedLeave);
+    
 
     const RenderBodyMainView = React.useMemo(() =>
-        <ScrollView style={{}}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+
 
             <View
                 style={{
@@ -442,7 +444,7 @@ const LeaveAppilication = () => {
                 marginVertical: 10,
             }}>
                 <TextInput
-                    style={{ height: 50, color: 'black', flex: 1, fontSize: 17, }}
+                    style={{ height: 50, color: 'black', flex: 1, fontSize: 17 }}
                     placeholder="No of Days "
                     keyboardType="numeric"
                     placeholderTextColor="#003f5c"
@@ -451,32 +453,49 @@ const LeaveAppilication = () => {
                 />
                 <Ionbriefcase name="briefcase-outline" size={22} color="#4674ed" style={{ marginRight: 10 }} />
             </View>
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Reasons</Text>
+           <Text
+          style={{
+            marginLeft: 20,
+            fontSize: 16,
+            fontWeight: 'bold',
+          }}
+        >
+          Purpose
+        </Text>
 
-            <View style={{
-                flexDirection: 'row', justifyContent: 'space-between',
-                // alignItems: 'center',
-                backgroundColor: '#fff',
-                borderRadius: 30,
-                borderColor: '#717278',
-                borderWidth: 1,
-                height: responsiveHeight(12),
-                width: responsiveWidth(85),
-                paddingHorizontal: 10,
-                marginVertical: 10,
-            }}>
+        {/* PURPOSE INPUT – FIXED */}
+        <View
+          style={{
+            backgroundColor: '#fff',
+            borderRadius: 30,
+            borderColor: '#717278',
+            borderWidth: 1,
+            height: responsiveHeight(12),
+            width: responsiveWidth(85),
+            paddingHorizontal: 15,
+            paddingTop: 10,
+            marginVertical: 10,
+          }}
+        >
+          <TextInput
+            style={{
+              fontSize: 16,
+              color: 'black',
+              flex: 1,
+              textAlignVertical: 'top',
+            }}
+            placeholder="Purpose"
+            placeholderTextColor="#717278"
+            value={reason}
+            onChangeText={setReason}
+            multiline
+          />
+        </View>
+         
 
-                <TextInput
-                    style={{ height: responsiveHeight(10), width: responsiveWidth(75), color: 'black', }}
-                    placeholder="Reasons"
-                    keyboardType="default"
-                    placeholderTextColor="#717278"
-                    value={reason}
-                    onChangeText={(text) => setReason(text)}
 
-                />
-            </View>
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Leave Address</Text>
+         
+            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold',color:'black' }}>Leave Address</Text>
 
             <View style={{
                 flexDirection: 'row',
@@ -488,7 +507,7 @@ const LeaveAppilication = () => {
                 borderWidth: 1,
                 height: responsiveHeight(6),
                 width: responsiveWidth(85),
-                paddingHorizontal: 10,
+                paddingHorizontal: 15,
                 marginVertical: 10,
             }}>
 
@@ -497,6 +516,7 @@ const LeaveAppilication = () => {
                     placeholder="Leave Address"
                     keyboardType="default"
                     placeholderTextColor="#717278"
+                    fontSize={17}
                     value={leaveAddress}
                     onChangeText={setLeaveAddress}
                 />
@@ -514,15 +534,16 @@ const LeaveAppilication = () => {
                 borderWidth: 1,
                 height: responsiveHeight(6),
                 width: responsiveWidth(85),
-                paddingHorizontal: 10,
+                paddingHorizontal: 15,
                 marginVertical: 10,
             }}>
 
                 <TextInput
-                    style={{ height: 50, color: 'black' }}
-                    placeholder="Contract Number"
+                    style={{ height: 50, color: 'black', flex: 1 }}
+                    placeholder="Contact Number"
                     keyboardType="numeric"
                     placeholderTextColor="#717278"
+                    fontSize={17}
                     value={contactNumber}
                     onChangeText={(text) => setContactNumber(text)}
                 />
@@ -542,11 +563,12 @@ const LeaveAppilication = () => {
                     height: responsiveHeight(5),
                     width: responsiveWidth(35),
                     paddingHorizontal: 10,
-                    marginVertical: 10, marginRight: 20
+                    marginVertical: 10, 
+                    marginRight: 20
                 }}>
                     <TouchableOpacity
                         onPress={LeaveSubmitApi}
-                        style={{ padding: 10, }}>
+                        style={{ padding: 10 }}>
                         <Text style={{ fontSize: 18, color: 'white', textAlign: 'center' }}>Submit</Text>
                     </TouchableOpacity>
 
@@ -567,34 +589,33 @@ const LeaveAppilication = () => {
                         marginVertical: 10,
                     }}
                 >
-                    <Text style={{ fontSize: 18, color: '#fff' }}>Clear</Text>
+                    <Text style={{ fontSize: 18, color: '#fff', textAlign: 'center' }}>Clear</Text>
                 </TouchableOpacity>
             </View>
         </ScrollView>
     )
 
-    const RenderBodyView = React.useMemo(() => (
-        <View
-            style={{
-                flex: 1,
-                backgroundColor: '#fff',
-                borderWidth: 1,
-                alignItems: 'center',
-                paddingHorizontal: 2,
-                paddingVertical: 2,
-                marginHorizontal: 2,
-                marginVertical: 2,
-                marginLeft: 10,
-                marginTop: 10,
-                borderRadius: 10,
-                borderColor: 'grey',
-                height: responsiveHeight(80),
-                width: responsiveWidth(95),
-            }}
-        >
-            {RenderBodyMainView}
-        </View>
-    ), [RenderBodyMainView]);
+  const RenderBodyView = React.useMemo(() => (
+  <View
+    style={{
+      flex: 1,
+      backgroundColor: '#fff',
+      borderWidth: 1,
+      alignItems: 'center',
+      paddingHorizontal: 2,
+      paddingVertical: 2,
+      marginHorizontal: 2,
+      marginVertical: 2,
+      marginLeft: 10,
+      marginTop: 10,
+      borderRadius: 10,
+      borderColor: 'grey',
+      width: responsiveWidth(95),
+    }}
+  >
+    {RenderBodyMainView}
+  </View>
+), [RenderBodyMainView]);
 
 
     return (

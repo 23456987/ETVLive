@@ -6,6 +6,8 @@ import { useNavigation, useRoute, StackActions } from '@react-navigation/native'
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import IonArrow from 'react-native-vector-icons/Ionicons';
 import DeviceInfo from 'react-native-device-info';
+import { getDeviceId } from '../../utils/deviceId';
+
 import IconMap from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -30,7 +32,8 @@ const OnDutyDetails = () => {
   React.useEffect(() => {
     const fetchOndutyData = async () => {
 
-      const DeviceuniqueId = await DeviceInfo.getUniqueId();
+ const DeviceuniqueId = await getDeviceId();
+
       const params = {
         username: dashUserId,
         device_id: DeviceuniqueId,

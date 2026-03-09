@@ -18,6 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Login_url } from '../../NetWorkFile/ApiLink';
 import { getApp } from '@react-native-firebase/app';
 import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+import { getDeviceId } from '../../utils/deviceId';
 
 const LoginScreen = ({ navigation }) => {
   const [showLoader, setShowLoader] = React.useState(false);
@@ -28,7 +29,6 @@ const LoginScreen = ({ navigation }) => {
   // console.log('passWord:',passWord);
   const [ptext, setPtext] = React.useState(true);
 
-  const [deviceUniqueId, setDeviceUniqueId] = React.useState(null);
   // console.log('deviceUniqueId:', deviceUniqueId);
   const [location, setLocation] = React.useState(null);
   const crashlytics = getCrashlytics(getApp());
@@ -41,17 +41,8 @@ const LoginScreen = ({ navigation }) => {
     const currlocation = await getCurrentLocation();
     setLocation(currlocation);
   }
-  const ReadDetails = async () => {
-    const DeviceuniqueId = await DeviceInfo.getUniqueId();
-    console.log('deviceUniqueId:', DeviceuniqueId);
-    setDeviceUniqueId(`${DeviceuniqueId}`);
-  };
+ 
 
-  useFocusEffect(
-    React.useCallback(() => {
-      ReadDetails();
-    }, [])
-  );
   const requestPermissions = async () => {
     try {
       if (Platform.OS === 'android') {
@@ -86,79 +77,73 @@ const LoginScreen = ({ navigation }) => {
   // React.useEffect(() => {
   //   crashlytics().crash(); // This causes a native crash
   // }, []);
-  const login = async () => {
+const login = async () => {
+  setShowLoader(true);
+
+  try {
     const app_version = DeviceInfo.getVersion();
-    try {
-      const requestBody = {
-        params: {
-          username: userName,
-          password: passWord,
-          device_id: deviceUniqueId,
-          app_version: app_version,
-          geoloc: location?.address?.address,
-          longitude: location?.longitude,
-          latitude: location?.latitude,
-        },
-      };
-      console.log("requestBody:", requestBody);
 
-      log(crashlytics, "LoginApiCalling: " + Login_url + JSON.stringify(requestBody));
+    // 🔑 ALWAYS fetch device id at login time
+    const DeviceuniqueId = await getDeviceId();
 
-      console.log("Login Request Body:", JSON.stringify(requestBody, null, 2));
-
-      const response = await fetch(`${Login_url}`, {
-        // const response = await fetch("https://mobileapi.etvbharathrms.com/Etvb_hrms/api/Login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      });
-
-      if (!response.ok) {
-        Alert.alert("Login Failed", "Invalid response from server.");
-        return;
-      }
-
-      const responseText = await response.text();
-      console.log("Response Text:", responseText);
-
-      if (!responseText) {
-        Alert.alert("Login Failed", "Server returned an empty response.");
-        return;
-      }
-
-      let jsonResponse;
-      try {
-        jsonResponse = JSON.parse(responseText);
-      } catch (parseError) {
-        Alert.alert("Login Failed", "Invalid response from server.");
-        return;
-      }
-
-      console.log("Login Response:", jsonResponse);
-
-      if (jsonResponse.status === 1) {
-        await AsyncStorage.setItem('@userName', userName);
-        await AsyncStorage.setItem('@passWord', passWord);
-        await AsyncStorage.setItem('@deviceUniqueId', deviceUniqueId);
-        await AsyncStorage.setItem('@userData', JSON.stringify(jsonResponse));
-        Alert.alert("Success", "Login Successfully");
-        navigation.navigate("dashboard");
-      } else {
-        // Fallback to a default message if errorDetails is not provided
-        const errorMessage = jsonResponse.errorDetails || "Login Failed. Please try again.";
-        Alert.alert("Login Failed", errorMessage);
-      }
-    } catch (error) {
-      log(crashlytics, "Login Error occurred during API call");
-      recordError(crashlytics, error);
-      console.error("Login Error:", error);
-      Alert.alert("Error", "Something went wrong. Please try again.");
-    } finally {
+    if (!DeviceuniqueId) {
+      Alert.alert("Error", "Unable to fetch device ID. Please try again.");
       setShowLoader(false);
+      return;
     }
-  };
+
+    const requestBody = {
+      params: {
+        username: userName,
+        password: passWord,
+        device_id: DeviceuniqueId,
+        app_version: app_version,
+        geoloc: location?.address?.address,
+        longitude: location?.longitude,
+        latitude: location?.latitude,
+      },
+    };
+
+    console.log("Login Request Body:", JSON.stringify(requestBody, null, 2));
+
+    const response = await fetch(Login_url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    const responseText = await response.text();
+
+    if (!responseText) {
+      Alert.alert("Login Failed", "Empty response from server");
+      return;
+    }
+
+    const jsonResponse = JSON.parse(responseText);
+    console.log("Login Response:", jsonResponse);
+
+    if (jsonResponse.status === 1) {
+      await AsyncStorage.multiSet([
+        ['@userName', userName],
+        ['@passWord', passWord],
+        ['@deviceUniqueId', DeviceuniqueId],
+        ['@userData', JSON.stringify(jsonResponse)],
+      ]);
+
+      Alert.alert("Success", "Login Successfully");
+      navigation.navigate("dashboard");
+    } else {
+      Alert.alert("Login Failed", jsonResponse.errorDetails || "Login failed");
+    }
+  } catch (error) {
+    console.error("Login Error:", error);
+    Alert.alert("Error", "Something went wrong");
+  } finally {
+    setShowLoader(false);
+  }
+};
 
   return (
     <View style={{ flex: 1, alignItems: 'center', }}>
@@ -237,7 +222,7 @@ const LoginScreen = ({ navigation }) => {
           }}
         >
           <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold', textAlign: 'center' }}>
-            Signin
+           Sign in
           </Text>
         </TouchableOpacity>
       </ImageBackground>

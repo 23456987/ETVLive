@@ -12,6 +12,7 @@ import ApplicationDetailView from './ApplicationDetailView';
 import { Onduty_data_url, Onleave_details_url, Ontourdata_url } from '../../NetWorkFile/ApiLink';
 import { getApp } from '@react-native-firebase/app';
 import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+import { getDeviceId } from '../../utils/deviceId';
 
 const ApplicationDetail = () => {
     const navigation = useNavigation();
@@ -38,7 +39,8 @@ const ApplicationDetail = () => {
             if (!dashUserId || !applicationType) return;
 
             try {
-                const DeviceuniqueId = await DeviceInfo.getUniqueId();
+               const DeviceuniqueId = await getDeviceId();
+
                 const requestBody = {
                     params: {
                         username: dashUserId,

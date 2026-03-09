@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Usertourduty_url } from '../../NetWorkFile/ApiLink';
 import { getApp } from '@react-native-firebase/app';
 import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+import { getDeviceId } from '../../utils/deviceId';
 
 const OnTourScreen = () => {
     const navigation = useNavigation();
@@ -78,7 +79,8 @@ const OnTourScreen = () => {
         getUserData();
     }, []);
     const OnTourSubmitApi = async () => {
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+        const DeviceuniqueId = await getDeviceId();
+
 
         const params = {
             username: dashUserId,

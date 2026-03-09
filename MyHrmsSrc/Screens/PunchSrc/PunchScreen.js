@@ -2,7 +2,8 @@ import { View, Text, TouchableOpacity, FlatList, Modal, ActivityIndicator, Alert
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
-import Ionicon from 'react-native-vector-icons/Ionicons';
+import { getDeviceId } from '../../utils/deviceId';
+
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import IonArrow from 'react-native-vector-icons/Ionicons';
@@ -55,13 +56,14 @@ const PunchScreen = () => {
 
     React.useEffect(() => {
         const PunchAttendance = async () => {
-            const DeviceuniqueId = await DeviceInfo.getUniqueId();
-            const params = {
-                username: dashUserId,
-                device_id: DeviceuniqueId,
-                fromdate: "",
-                todate: ""
-            };
+         const DeviceuniqueId = await getDeviceId();
+const params = {
+    username: dashUserId,
+    device_id: DeviceuniqueId,
+    fromdate: "",
+    todate: ""
+};
+
             log(crashlytics, "PunchAttendance Get_punches ApiCalling: " + Get_punches_url + params);
 
             // console.log('PunchAttendance Params:', params);        
@@ -87,7 +89,8 @@ const PunchScreen = () => {
     }, [dashUserId,]); // Depend on dashUserId
 
     const SubmitPunchAttendance = async () => {
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+       const DeviceuniqueId = await getDeviceId();
+
         const params = {
             username: dashUserId,
             device_id: DeviceuniqueId,

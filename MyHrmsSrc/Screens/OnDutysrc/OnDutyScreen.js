@@ -3,8 +3,7 @@ import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
 import IonArrow from 'react-native-vector-icons/Ionicons';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import Ionicon from 'react-native-vector-icons/Ionicons';
+import { getDeviceId } from '../../utils/deviceId';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
 import {
     responsiveHeight,
@@ -26,6 +25,9 @@ import { getCrashlytics, log, recordError } from '@react-native-firebase/crashly
 const OnDutyScreen = () => {
     const navigation = useNavigation();
     const crashlytics = getCrashlytics(getApp());
+    const purposeRef = React.useRef(null);
+    const placeRef = React.useRef(null);
+
 
     const route = useRoute();
     const [dashUserId, setDashUserId] = React.useState('');
@@ -117,7 +119,7 @@ const OnDutyScreen = () => {
     }, []);
 
     const OnDutyApiSubmitapi = async () => {
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+        const DeviceuniqueId = await getDeviceId();
         const params = {
             username: dashUserId,
             shifttype: `${selectedLeave}`,
@@ -189,41 +191,7 @@ const OnDutyScreen = () => {
         }
     };
 
-    // const OnDutySubmitdata = async () => {
-    //     console.log("DashUserId:", dashUserId);
-    //     console.log("fromdate:", fromdate);
-    //     console.log("todate:", todate);
-    //     console.log("dutyFromTime:", formatDateTime(fromdate, dutyFromTime),);
-    //     console.log("dutyToTime:", formatDateTime(todate, dutyToTime));
-    //     console.log("leavedays:", leavedays);
-    //     console.log('selectedLeave:', selectedLeave);
-    //     console.log("hours:", hours);
-    //     console.log("minutes:", minutes);
-    //     console.log("location:", location?.address);
-    //     console.log('placeOnDuty:', placeOnDuty);
-    //     console.log('Purpose:', purpose);
-    //     if (!dashUserId || !fromdate || !todate || !dutyFromTime || !dutyToTime || !leavedays || !selectedLeave || !location?.longitude || !location?.longitude  || !placeOnDuty || !purpose) {
-    //         Alert.alert("Please fill all the required fields.");
-    //         return;
-    //     }
-    //     try {
-    //         const response = await OnDutyApiSubmitapi();
-    //         console.log('OnDutyApiSubmitapiResponse:', response);
-    //         if (response) {
-    //             Alert.alert(
-    //                 "Success",
-    //                 "OnDuty data submitted successfully!",
-    //                 [{ text: "OK", onPress: backAction }]
-    //             );
-    //         } else {
-    //             Alert.alert("Failed to OnDuty data submit. Please try again.");
-    //         }
-    //     } catch (error) {
-    //         console.error("On Duty error:", error);
-    //         Alert.alert("An error occurred while On Duty.");
-    //     }
-    // };
-
+   
     const [location, setLocation] = React.useState(null);
 
     React.useEffect(() => {
@@ -538,72 +506,131 @@ const OnDutyScreen = () => {
                         )}
                     </View>
                 </View>
+
                 <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Duty Days / Hrs</Text>
-                <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    backgroundColor: '#fff',
-                    borderRadius: 30,
-                    borderColor: '#717278',
-                    borderWidth: 1,
-                    height: responsiveHeight(6),
-                    width: responsiveWidth(85),
-                    paddingHorizontal: 10,
-                    marginVertical: 10,
-                }}>
+                <View 
+                 style={{
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 30,
+    borderColor: '#717278',
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginVertical: 10,
+    width: '100%',          // 🔑 responsive
+    minHeight: responsiveHeight(6),
+  }}
+                >
                     <TextInput
-                        style={{ height: 50, color: 'black', flex: 1, fontSize: 17, }}
+                        style={{  color: 'black', flex: 1, fontSize: 16, }}
                         placeholder="No of Days "
                         keyboardType="numeric"
                         placeholderTextColor="#003f5c"
                         value={leavedays}
                         editable={false} // Disable manual input
                     />
-                    <Text style={{ fontSize: 18, marginRight: 50, }}>
-                        {`Hours:${hours}, Minutes:${minutes}`}
-                    </Text>
+
+
+                     {/* Hours */}
+  <Text
+    style={{
+      fontSize: 15,
+      color: '#003f5c',
+      marginHorizontal: 8,
+      textAlign: 'right',
+      flexShrink: 1,        // 🔑 prevents overflow
+    }}
+  >
+    {`${hours}h ${minutes}m`}
+  </Text>
+
                     <Ionbriefcase name="briefcase-outline" size={22} color="#4674ed" style={{ marginRight: 10 }} />
                 </View>
-                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Place On Duty</Text>
-                <View style={{
-                    flexDirection: 'row',
-                    // alignItems: 'center',
-                    justifyContent: 'space-between',
-                    backgroundColor: '#fff',
-                    borderRadius: 30,
-                    borderColor: '#717278',
-                    borderWidth: 1,
-                    height: responsiveHeight(12),
-                    width: responsiveWidth(85),
-                    paddingHorizontal: 10,
-                    marginVertical: 10, marginTop: 10,
-                }}>
-                    {/* <Text style={{ fontSize: 16, width: responsiveWidth(75), marginTop: 15, textAlign: 'center' }}>{location?.address}</Text> */}
-                    <TextInput
-                        style={{ height: 50, color: 'black', fontSize: 17, }}
-                        placeholder="Location Address"
-                        keyboardType='default'
-                        placeholderTextColor="#003f5c"
-                        value={placeOnDuty}
-                        onChangeText={(text) => setPlaceOnDuty(text)}
-                    />
-                    <IconMap name="map-marker-alt" size={22} color="#4674ed" style={{ marginRight: 20, marginVertical: 10, marginTop: 10, alignItems: 'center', }} />
-                </View>
-                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Purpose</Text>
-                <View style={{
-                    flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#fff', borderColor: '#717278', borderWidth: 1,
-                    borderRadius: 30, width: responsiveWidth(85), height: responsiveHeight(12), paddingHorizontal: 10, marginVertical: 10,
-                }}>
-                    <TextInput
-                        style={{ height: 50, color: 'black', fontSize: 17, }}
-                        placeholder="Purpose"
-                        keyboardType='default'
-                        placeholderTextColor="#003f5c"
-                        value={purpose}
-                        onChangeText={(text) => setPurpose(text)}
-                    />
-                </View>
+
+                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>
+  Place On Duty
+</Text>
+
+<View
+  onStartShouldSetResponder={() => true}             // 🔑 tap anywhere
+  onResponderGrant={() => placeRef.current?.focus()} // 🔑 focus input
+  style={{
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    borderRadius: 30,
+    borderColor: '#717278',
+    borderWidth: 1,
+    height: responsiveHeight(12),    // ❌ unchanged
+    width: responsiveWidth(85),      // ❌ unchanged
+    paddingHorizontal: 10,
+    marginVertical: 10,
+    marginTop: 10,
+  }}
+>
+  <TextInput
+    ref={placeRef}
+    style={{
+      height: 50,
+      color: 'black',
+      fontSize: 17,
+      flex: 1,
+    }}
+    placeholder="Location Address"
+    keyboardType="default"
+    placeholderTextColor="#003f5c"
+    value={placeOnDuty}
+    onChangeText={setPlaceOnDuty}
+  />
+
+  <IconMap
+    name="map-marker-alt"
+    size={22}
+    color="#4674ed"
+    style={{ marginRight: 20, marginVertical: 10, marginTop: 10 }}
+  />
+</View>
+
+             <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>
+  Purpose
+</Text>
+
+<TouchableOpacity
+  activeOpacity={1}
+  onPress={() => purposeRef.current?.focus()}   // 🔑 tap anywhere focuses input
+  style={{
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    borderColor: '#717278',
+    borderWidth: 1,
+    borderRadius: 30,
+    width: '100%',                              // 🔑 responsive
+    minHeight: responsiveHeight(12),            // 🔑 same visual height
+    paddingHorizontal: 10,
+    marginVertical: 10,
+  }}
+>
+  <TextInput
+    ref={purposeRef}
+    style={{
+      flex: 1,
+      color: 'black',
+      fontSize: 17,
+      paddingTop: 10,                           // 🔑 keeps text centered visually
+    }}
+    placeholder="Purpose"
+    keyboardType="default"
+    placeholderTextColor="#003f5c"
+    value={purpose}
+    onChangeText={setPurpose}
+    multiline                                   // 🔑 allows full usage
+    textAlignVertical="top"                     // 🔑 Android fix
+  />
+</TouchableOpacity>
+
+                
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <TouchableOpacity
                         onPress={() => {
@@ -682,4 +709,4 @@ const OnDutyScreen = () => {
     );
 }
 
-export default OnDutyScreen
+export default OnDutyScreen;

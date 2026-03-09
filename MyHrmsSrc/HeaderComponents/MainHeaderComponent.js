@@ -1,35 +1,59 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import React from 'react';
+import { View, StatusBar, Platform } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import {
   responsiveHeight,
-  responsiveWidth
-} from "react-native-responsive-dimensions";
-import LinearGradient from "react-native-linear-gradient";
+  responsiveWidth,
+} from 'react-native-responsive-dimensions';
+
+const STATUS_BAR_HEIGHT = Platform.OS === 'android'
+  ? StatusBar.currentHeight || 24
+  : 44;
+
+const HEADER_CONTENT_HEIGHT = responsiveHeight(5);
 
 const MainHeaderComponent = ({ ScreenRight, ScreenLeft }) => {
   return (
-    
-    <LinearGradient
-    colors={["#e3152f", "#c61b5e"]}
-      start={{ x: 1, y: 0 }}
-      end={{ x: 1.0, y: 0.7 }}
-      collapsable={true}
-      style={{
-        width: responsiveWidth(102), height: responsiveHeight(9),
-        justifyContent: 'space-around', alignSelf: 'center', marginHorizontal: 2,
-        paddingHorizontal: 5, paddingVertical: 2,
-        // borderBottomEndRadius: 25, borderBottomLeftRadius: 25, borderBottomRightRadius: 25, borderBottomStartRadius: 25,
-        // borderTopEndRadius: 25, borderTopLeftRadius: 25, borderTopRightRadius: 25, borderTopStartRadius: 25,
+    <>
+      {/* Status bar */}
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#e3152f"
+        translucent={false}
+      />
 
-     }}>
-      <View collapsable={true} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 2, marginVertical: 2, paddingHorizontal: 2, paddingVertical: 2, }}>
-        <View>{ScreenRight}</View>
+      {/* Header */}
+      <LinearGradient
+        colors={['#e3152f', '#c61b5e']}
+        start={{ x: 1, y: 0 }}
+        end={{ x: 1, y: 0.7 }}
+        style={{
+          width: responsiveWidth(100),
+          paddingTop: STATUS_BAR_HEIGHT,   // 🔑 reserves space
+          height: STATUS_BAR_HEIGHT + HEADER_CONTENT_HEIGHT,
+        }}
+      ><View
+  style={{
+    height: HEADER_CONTENT_HEIGHT,
+    paddingHorizontal: responsiveWidth(4),
+    flexDirection: 'row',
+    alignItems: 'center',
+  }}
+>
+  {/* LEFT: Dashboard */}
+  <View style={{ flex: 1, alignItems: 'flex-start' }}>
+    {ScreenRight}
+  </View>
 
-        <View>{ScreenLeft}</View>
+  {/* RIGHT: Icons / Profile */}
+  <View style={{ alignItems: 'flex-end' }}>
+    {ScreenLeft}
+  </View>
+</View>
 
-      </View>
-   </LinearGradient>
-  )
-}
+      </LinearGradient>
+    </>
+  );
+};
 
-export default MainHeaderComponent
+export default MainHeaderComponent;

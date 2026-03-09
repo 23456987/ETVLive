@@ -84,8 +84,8 @@ android {
         applicationId "com.etvbharat.myhrms"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.01"
+        versionCode 7
+        versionName "1.0.6"
         missingDimensionStrategy 'react-native-camera', 'general'
     }
     signingConfigs {

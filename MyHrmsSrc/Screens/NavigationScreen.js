@@ -67,35 +67,25 @@ const NavigationScreen = () => {
     <ScreenComponentView
       MainBodyChild={
         <Stack.Navigator>
-          {/* <Stack.Screen name="lock" component={LockScreen} options={{ headerShown: false }} /> */}
-
           <Stack.Screen name="splash" component={SplashScreen} options={{ headerShown: false }} />
           <Stack.Screen name="login" component={LoginScreen} options={{ headerShown: false }} />
           <Stack.Screen name="dashboard" component={DashBoardScreen} options={{ headerShown: false }} />
-
           <Stack.Screen name="attendance" component={AttendanceScreen} options={{ headerShown: false }} />
           <Stack.Screen name="attendancedetails" component={AttendanceDetailsScreen} options={{ headerShown: false }} />
           <Stack.Screen name="circulars" component={CircularsScreen} options={{ headerShown: false }} />
           <Stack.Screen name="circularsfileview" component={CircularsFileView} options={{ headerShown: false }} />
-
           <Stack.Screen name="punch" component={PunchScreen} options={{ headerShown: false }} />
           <Stack.Screen name='ondutydetails' component={OnDutyDetails} options={{ headerShown: false }} />
           <Stack.Screen name='ondutydetail' component={OnDutyDetail} options={{ headerShown: false }} />
-
           <Stack.Screen name='onleavedetails' component={Onleavedetails} options={{ headerShown: false }} />
           <Stack.Screen name='applicationdetail' component={ApplicationDetail} options={{ headerShown: false }} />
-          {/* <Stack.Screen name='applicationmoredetails' component={ApplicationMoreDetails} options={{ headerShown: false }} /> */}
-
           <Stack.Screen name="profile" component={ProfileScreen} options={{ headerShown: false }} />
           <Stack.Screen name='onduty' component={OnDutyScreen} options={{ headerShown: false }} />
           <Stack.Screen name='ontour' component={OnTourScreen} options={{ headerShown: false }} />
-
           <Stack.Screen name='leaveapplication' component={LeaveAppilication} options={{ headerShown: false }} />
-
           <Stack.Screen name='camera' component={CameraScreen} options={{ headerShown: false }} />
           <Stack.Screen name='sidemenu' component={SideMenuScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Test" component={TestScreen} options={{ headerShown: false }} />
-
         </Stack.Navigator>
       }
     />

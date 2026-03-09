@@ -5,7 +5,7 @@ import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
 import { responsiveWidth } from 'react-native-responsive-dimensions';
 import IonArrow from 'react-native-vector-icons/Ionicons';
-import DeviceInfo from 'react-native-device-info';
+import { getDeviceId } from '../../utils/deviceId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ApplicationDetailView from './ApplicationDetailView';
 
@@ -30,8 +30,8 @@ const ApplicationMoreDetails = () => {
     React.useEffect(() => {
         const fetchApplicationData = async () => {
             if (!dashUserId || !applicationType) return;
-    
-            const DeviceuniqueId = await DeviceInfo.getUniqueId();
+    const DeviceuniqueId = await getDeviceId();
+
             const params = {
                 username: dashUserId,
                 device_id: DeviceuniqueId,

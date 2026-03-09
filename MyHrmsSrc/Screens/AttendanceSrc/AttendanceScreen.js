@@ -1,30 +1,24 @@
 
-import { View, Text, TouchableOpacity, StyleSheet, FlatList, Image, PermissionsAndroid, Button, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Alert } from 'react-native';
 import React from 'react';
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import Ionicon from 'react-native-vector-icons/Ionicons';
 import IonArrow from 'react-native-vector-icons/Ionicons';
-
-import IconReload from 'react-native-vector-icons/Ionicons';
+import { getDeviceId } from '../../utils/deviceId';
 import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import Icontime from 'react-native-vector-icons/Ionicons';
 import Ionbusiness from 'react-native-vector-icons/Ionicons';
 import Ionbriefcase from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
 import IconMap from 'react-native-vector-icons/FontAwesome5';
 import DeviceInfo from 'react-native-device-info';
-import { useDispatch, useSelector } from 'react-redux';
 import getCurrentLocation from './GetCurrentLocation';
-import RNFS from 'react-native-fs';
 import { format } from 'date-fns';
 import IconnCamera from 'react-native-vector-icons/Ionicons'
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Attendancedetails_url, punch_data_url } from '../../NetWorkFile/ApiLink';
+import { punch_data_url } from '../../NetWorkFile/ApiLink';
 import { getApp } from '@react-native-firebase/app';
 import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 
@@ -82,11 +76,8 @@ const AttendanceScreen = () => {
         }
         ScreenLeft={
           <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '40%' }}>
-         
 
-            {/* <TouchableOpacity onPress={() => navigation.navigate('profile')}>
-              <Icon name="user" size={20} color="#ffff" style={{ marginLeft: 20 }} />
-            </TouchableOpacity> */}
+
           </View>
         }
       />
@@ -110,13 +101,14 @@ const AttendanceScreen = () => {
   console.log('dashUserId:', dashUserId);
 
   const PunchApiData = async () => {
-    const DeviceuniqueId = await DeviceInfo.getUniqueId();
+    const DeviceuniqueId = await getDeviceId();
+
     console.log('uniqueId:', DeviceuniqueId);
     if (!Base64dataUri) {
       Alert.alert("Punch Failed", "Please upload image!");
       return;
     }
-    const address =location?.address?.address ? location?.address?.address : null;
+    const address = location?.address?.address ? location?.address?.address : null;
     const requestBody = {
       params: {
         username: dashUserId,

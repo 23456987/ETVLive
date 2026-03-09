@@ -2,7 +2,6 @@ import { View, Text, TouchableOpacity, FlatList, Modal, Alert, Button } from 're
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
-import Ionicon from 'react-native-vector-icons/Ionicons';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import Ioncalender from 'react-native-vector-icons/FontAwesome5';
 import Ioncircle from 'react-native-vector-icons/Ionicons';
@@ -10,8 +9,6 @@ import MainFooterComponent from '../../HeaderComponents/MainFooterComponent';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import IconnCalender from 'react-native-vector-icons/FontAwesome5';
-import Iconbars from 'react-native-vector-icons/FontAwesome5';
-import Iconcalendar from 'react-native-vector-icons/MaterialIcons'
 import DashBoardView from '../../Views/DashBoardView';
 import Iconndocument from 'react-native-vector-icons/Ionicons'
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,9 +16,12 @@ import Icons from 'react-native-vector-icons/FontAwesome5';
 import DatePicker from 'react-native-date-picker';
 import { Dropdown } from 'react-native-element-dropdown';
 import IconClose from 'react-native-vector-icons/Ionicons';
-import crashlytics from '@react-native-firebase/crashlytics';
 import { Leavetypes_url } from '../../NetWorkFile/ApiLink';
 import DeviceInfo from 'react-native-device-info';
+import { getDeviceId } from '../../utils/deviceId';
+
+
+
 
 const DashBoardScreen = () => {
     //     React.useEffect(() => {
@@ -85,7 +85,8 @@ const DashBoardScreen = () => {
 
     const LeaveApi = async () => {
         // console.log('Leavetypes_url:', Leavetypes_url);
-        const DeviceuniqueId = await DeviceInfo.getUniqueId();
+        const DeviceuniqueId = await getDeviceId();
+
         // console.log('leaveDeviceuniqueId::', DeviceuniqueId);
         try {
             const requestBody = {
