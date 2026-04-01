@@ -70,7 +70,7 @@ const LoginScreen = ({ navigation }) => {
         return true;
       }
     } catch (error) {
-      console.error("Permission Request Error:", error);
+      //console.error("Permission Request Error:", error);
       return false;
     }
   };
@@ -138,7 +138,7 @@ const login = async () => {
       Alert.alert("Login Failed", jsonResponse.errorDetails || "Login failed");
     }
   } catch (error) {
-    console.error("Login Error:", error);
+    //console.error("Login Error:", error);
     Alert.alert("Error", "Something went wrong");
   } finally {
     setShowLoader(false);

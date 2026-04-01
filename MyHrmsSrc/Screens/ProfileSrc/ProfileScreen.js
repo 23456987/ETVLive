@@ -63,7 +63,7 @@ const ProfileScreen = () => {
                 console.log('Gallery access blocked; guide user to settings');
             }
         } catch (error) {
-            console.error('Error requesting gallery permission:', error);
+           // console.error('Error requesting gallery permission:', error);
         }
     };
     const [profileData, setProfileData] = React.useState('');

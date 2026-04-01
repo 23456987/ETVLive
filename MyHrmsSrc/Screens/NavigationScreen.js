@@ -12,7 +12,6 @@ import DashBoardScreen from './DashBoardSrc/DashBoardScreen';
 import AttendanceScreen from './AttendanceSrc/AttendanceScreen';
 import AttendanceDetailsScreen from './AttendanceDetailsSrc/AttendanceDetailsScreen';
 import CircularsScreen from './CircularsSrc/CircularsScreen';
-import LockScreen from './LockSrc/LockScreen';
 import CameraScreen from './AttendanceSrc/CameraScreen';
 import SideMenuScreen from './SideMenuSrc/SideMenuScreen';
 import PunchScreen from './PunchSrc/PunchScreen';

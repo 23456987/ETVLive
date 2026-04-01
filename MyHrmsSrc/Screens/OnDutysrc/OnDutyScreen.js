@@ -174,7 +174,7 @@ const OnDutyScreen = () => {
         } catch (error) {
             recordError(crashlytics, error);
             log(crashlytics, 'User_onduty API failed to fetch data');
-            console.error('OnDutyApiSubmitapi error:', error);
+           // console.error('OnDutyApiSubmitapi error:', error);
             Alert.alert("Error", "An error occurred while submitting the data.");
             return null;
         }

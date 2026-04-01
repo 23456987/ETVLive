@@ -1,3 +1,9 @@
+configurations.all {
+    resolutionStrategy {
+        force "androidx.core:core:1.13.1"
+        force "androidx.core:core-ktx:1.13.1"
+    }
+}
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
@@ -79,15 +85,29 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.etvbharat.myhrms"
-    defaultConfig {
-        applicationId "com.etvbharat.myhrms"
-        minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
-        versionName "1.0.6"
-        missingDimensionStrategy 'react-native-camera', 'general'
+    buildFeatures {
+        buildConfig true
     }
+
+    namespace "com.etvbharat.myhrms"
+
+    // ADD THIS BLOCK START
+  packagingOptions {
+        jniLibs {
+            useLegacyPackaging = false   // ✅ MUST be inside jniLibs
+        }
+    }
+    // ADD THIS BLOCK END
+   defaultConfig {
+    applicationId "com.etvbharat.myhrms"
+    minSdkVersion rootProject.ext.minSdkVersion
+    targetSdkVersion rootProject.ext.targetSdkVersion
+    versionCode 36         // ← CHANGED: was 30
+    versionName "1.1.10"      // ← CHANGED: was 1.1.4
+    ndk {
+        abiFilters "arm64-v8a", "x86_64"  // ✅ Good - 32-bit removed
+    }
+}
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -127,14 +147,11 @@ android {
 
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
-    implementation("com.google.firebase:firebase-crashlytics")
+   implementation platform('com.google.firebase:firebase-bom:33.5.1')
+implementation 'com.google.firebase:firebase-crashlytics'
     implementation("com.facebook.react:react-android")
     implementation project(':react-native-vector-icons')
-    implementation ("androidx.appcompat:appcompat:1.3.1") {
-    version {
-        strictly '1.3.1'
-    }
-}
+implementation "androidx.appcompat:appcompat:1.7.0"
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

@@ -28,7 +28,7 @@ export const getDeviceId = async () => {
 
     return newId;
   } catch (error) {
-    console.error('Device ID Error:', error);
+   // console.error('Device ID Error:', error);
     return null;
   }
 };

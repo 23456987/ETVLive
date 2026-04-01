@@ -40,15 +40,17 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     marginBottom: 15,
-    transform: [{ translateY: '-80%' }],
+    transform: [{ translateY: -80 }],
   },
   text: {
     color: 'red',
     fontSize: 40,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginTop:'-45%'
+    marginTop:-80
   },
+
+
   version: {
      position: 'absolute',
     bottom: 30, 
