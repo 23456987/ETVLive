@@ -4,7 +4,6 @@ import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
-import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import IonArrow from 'react-native-vector-icons/Ionicons';
 import DeviceInfo from 'react-native-device-info';
 import AsyncStorage from '@react-native-async-storage/async-storage';

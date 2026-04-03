@@ -102,11 +102,9 @@ android {
     applicationId "com.etvbharat.myhrms"
     minSdkVersion rootProject.ext.minSdkVersion
     targetSdkVersion rootProject.ext.targetSdkVersion
-    versionCode 36         // ← CHANGED: was 30
-    versionName "1.1.10"      // ← CHANGED: was 1.1.4
-    ndk {
-        abiFilters "arm64-v8a", "x86_64"  // ✅ Good - 32-bit removed
-    }
+    versionCode 43      
+    versionName "1.1.17"     
+   
 }
     signingConfigs {
         debug {

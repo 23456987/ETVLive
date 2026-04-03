@@ -2,6 +2,8 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import NavigationScreen from './MyHrmsSrc/Screens/NavigationScreen';
+import AppUpdateChecker from './MyHrmsSrc/appupdate/AppUpdateChecker';
+import ErrorBoundary from './MyHrmsSrc/errorBoundary/ErrorBoundary';
 
 
 const App = () => {
@@ -14,14 +16,16 @@ const App = () => {
   };
 
   return (
-   <SafeAreaProvider>
-  <SafeAreaView style={{ flex: 1 }} edges={['left', 'right']}>
-    <NavigationContainer>
-      <NavigationScreen />
-    </NavigationContainer>
-  </SafeAreaView>
-</SafeAreaProvider>
-
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <SafeAreaView style={{ flex: 1 }} edges={['left', 'right']}>
+          <NavigationContainer>
+            <NavigationScreen />
+            <AppUpdateChecker />
+          </NavigationContainer>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 };
 

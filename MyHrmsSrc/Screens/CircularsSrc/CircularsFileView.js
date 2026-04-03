@@ -5,11 +5,18 @@ import {
   StyleSheet,
   ActivityIndicator,
   TouchableOpacity,
-  SafeAreaView,
+  StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { WebView } from 'react-native-webview';
-import IconClose from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
+import {
+  responsiveHeight,
+  responsiveWidth,
+  responsiveFontSize,
+} from 'react-native-responsive-dimensions';
 
 const CircularsWebView = () => {
   const route = useRoute();
@@ -18,45 +25,66 @@ const CircularsWebView = () => {
 
   const [loading, setLoading] = useState(true);
 
-  const isPDF = Circularfilename?.toLowerCase().trim().endsWith('.pdf');
+  const isPDF = Circularfilename?.toLowerCase().endsWith('.pdf');
+
+  const pdfUrl = `https://drive.google.com/viewerng/viewer?embedded=true&url=${encodeURIComponent(
+    Circularfilename
+  )}`;
+
+  const injectedJS = `
+    const style = document.createElement('style');
+    style.innerHTML = "img, iframe { width: 100% !important; height: 100% !important; object-fit: contain !important; background: white !important; } body { margin:0; background:white; }";
+    document.head.appendChild(style);
+    true;
+  `;
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.headerRow}>
-        <Text numberOfLines={2} style={styles.title}>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* 🔴 STATUS BAR */}
+      <StatusBar
+        backgroundColor="#e3152f"
+        barStyle="light-content"
+        translucent={false}
+      />
+
+      {/* 🔴 GRADIENT HEADER */}
+      <LinearGradient
+        colors={['#e3152f', '#c61b5e']}
+        start={{ x: 1, y: 0 }}
+        end={{ x: 1, y: 0.7 }}
+        style={styles.header}
+      >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={24} color="#fff" />
+        </TouchableOpacity>
+
+        <Text numberOfLines={1} style={styles.headerTitle}>
           {Circulartitle}
         </Text>
 
-       <TouchableOpacity
-  style={styles.closeBtn}
-  onPress={() => navigation.goBack()}
-  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
->
-  <IconClose name="close-circle-outline" size={35} color="#4674ed" />
-</TouchableOpacity>
+        <View style={{ width: 24 }} />
+      </LinearGradient>
 
-      </View>
-
-      {/* WebView */}
-      <View style={{ flex: 1 }}>
+      {/* 📄 VIEWER */}
+      <View style={styles.viewerContainer}>
         <WebView
-          source={{
-            uri: isPDF
-              ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(
-                  Circularfilename
-                )}`
-              : Circularfilename,
-          }}
+          source={{ uri: isPDF ? pdfUrl : Circularfilename }}
+          style={styles.webview}
           onLoadStart={() => setLoading(true)}
           onLoadEnd={() => setLoading(false)}
-          style={styles.webview}
+          injectedJavaScript={injectedJS}
+          javaScriptEnabled
+          domStorageEnabled
+          scalesPageToFit
+          mixedContentMode="always"
+          showsVerticalScrollIndicator={false}
         />
 
-        {/* Center Loader */}
+        {/* 🔄 LOADER */}
         {loading && (
-          <View style={styles.loaderOverlay}>
-            <ActivityIndicator size="large" color="#4674ed" />
+          <View style={styles.loader}>
+            <ActivityIndicator size="large" color="#e3152f" />
+            <Text style={styles.loadingText}>Loading...</Text>
           </View>
         )}
       </View>
@@ -64,46 +92,66 @@ const CircularsWebView = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+export default CircularsWebView;
 
-  headerRow: {
+const styles = StyleSheet.create({
+  // ✅ CLEAN LIGHT BACKGROUND
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F4F6F8',
+  },
+
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingTop: 10,
-    marginBottom: 5,
+    justifyContent: 'space-between',
+    paddingHorizontal: responsiveWidth(4),
+    paddingVertical: responsiveHeight(1.5),
   },
-  title: {
+
+  headerTitle: {
     flex: 1,
-    fontSize: 18,
-    fontWeight: 'bold',
     textAlign: 'center',
-    paddingRight: 45,
+    fontSize: responsiveFontSize(2),
+    fontWeight: '600',
+    color: '#fff',
+    marginHorizontal: 10,
   },
-  closeBtn: {
-    position: 'absolute',
-    right: 10,
-    top: 10,
-    zIndex: 2,
+
+  // ✅ CARD WITH OUTLINE + SPACING
+  viewerContainer: {
+    flex: 1,
+    margin: responsiveWidth(3),
+    marginTop: responsiveHeight(1),
+    backgroundColor: '#fff',
+
+    borderRadius: 16,
+    overflow: 'hidden',
+
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.07)',
+
+    elevation: 1,
   },
 
   webview: {
     flex: 1,
-    marginHorizontal: 10,
+    backgroundColor: '#fff',
   },
 
-  loaderOverlay: {
+  loader: {
     position: 'absolute',
     top: 0,
-    bottom: 0,
     left: 0,
     right: 0,
+    bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.6)', // optional
-    zIndex: 5,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+  },
+
+  loadingText: {
+    marginTop: 10,
+    color: '#555',
   },
 });
-
-export default CircularsWebView;
