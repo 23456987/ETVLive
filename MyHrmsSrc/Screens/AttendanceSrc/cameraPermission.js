@@ -19,10 +19,11 @@ const cameraPermission = async () => {
         audioGranted === PermissionsAndroid.RESULTS.GRANTED &&
         storageGranted === PermissionsAndroid.RESULTS.GRANTED
       ) {
-        console.log('All permissions granted');
+        // console.log('All permissions granted');
         return true;
       } else {
-        console.log('Permissions denied');
+        console.warn('Camera, Audio, or Storage permission denied');
+        // console.log('Permissions denied');
         return false;
       }
     }

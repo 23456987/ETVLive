@@ -22,7 +22,6 @@ import OnDutyDetail from './OnDutysrc/OnDutyDetail';
 import ApplicationDetail from './ApplicationDetails/ApplicationDetail';
 // import ApplicationMoreDetails from './ApplicationDetails/ApplicationMoreDetails';
 import { NativeModules } from 'react-native';
-import TestScreen from './TestScreen';
 
 const Stack = createStackNavigator();
 
@@ -84,7 +83,6 @@ const NavigationScreen = () => {
           <Stack.Screen name='leaveapplication' component={LeaveAppilication} options={{ headerShown: false }} />
           <Stack.Screen name='camera' component={CameraScreen} options={{ headerShown: false }} />
           <Stack.Screen name='sidemenu' component={SideMenuScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Test" component={TestScreen} options={{ headerShown: false }} />
         </Stack.Navigator>
       }
     />

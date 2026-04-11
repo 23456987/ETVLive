@@ -13,7 +13,7 @@ const OnLeaveDetails = () => {
     const navigation = useNavigation();
     const route = useRoute();
     const { fromdate, todate, applicationType } = route.params;
-    console.log('OnLeaveDetailsparams -----=>', route);
+    // console.log('OnLeaveDetailsparams -----=>', route);
 
     const [ondutyData, setondutyData] = React.useState('');
     // console.log('ondutyData:', ondutyData);
@@ -43,7 +43,7 @@ const OnLeaveDetails = () => {
                 todate: todate.toISOString().split('T')[0]
             };
 
-            console.log('Onduty Params:', params);
+            // console.log('Onduty Params:', params);
 
             try {
                 const response = await fetch("http://125.16.146.114/Etvb_hrms/api/onduty_data", {
@@ -55,10 +55,11 @@ const OnLeaveDetails = () => {
                 });
 
                 const json = await response.json();
-                console.log('Onduty response:', json);
+                // console.log('Onduty response:', json);
                 setondutyData(json);
             } catch (error) {
-                console.log("Onduty Fetch Error:", error);
+                console.warn("Onduty Fetch Error:", error);
+                // console.log("Onduty Fetch Error:", error);
             }
         };
 

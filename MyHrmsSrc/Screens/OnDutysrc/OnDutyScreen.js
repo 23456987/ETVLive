@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, TextInput, Button, ScrollView, Alert } from 'react-native'
+import { View, Text, TouchableOpacity, TextInput, ScrollView, Alert } from 'react-native'
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
@@ -15,23 +15,19 @@ import Ionbriefcase from 'react-native-vector-icons/Ionicons';
 import IconMap from 'react-native-vector-icons/FontAwesome5';
 import DatePicker from 'react-native-date-picker';
 import getCurrentLocation from '../AttendanceSrc/GetCurrentLocation';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import DeviceInfo from 'react-native-device-info';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User_onduty_url } from '../../NetWorkFile/ApiLink';
-import { getApp } from '@react-native-firebase/app';
-import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+// import { getApp } from '@react-native-firebase/app';
+// import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 
 const OnDutyScreen = () => {
     const navigation = useNavigation();
-    const crashlytics = getCrashlytics(getApp());
+    // const crashlytics = getCrashlytics(getApp());
     const purposeRef = React.useRef(null);
     const placeRef = React.useRef(null);
 
-
-    const route = useRoute();
     const [dashUserId, setDashUserId] = React.useState('');
-    // console.log('OnDutydashUserId:', dashUserId);
     const app_version = DeviceInfo.getVersion();
 
     const RenderHeaderView = React.useMemo(() =>
@@ -57,7 +53,6 @@ const OnDutyScreen = () => {
                         }
                     }}>
                         <IonArrow name="arrow-back-outline" size={22} color="#ffff" style={{ marginRight: 10 }} />
-
                     </TouchableOpacity>
                     <Text style={{ color: '#ffff', fontSize: 20 }}>On Duty</Text>
                     <Text style={{ color: '#ffff', fontSize: 10, marginTop: 8 }}> {app_version}</Text>
@@ -65,30 +60,17 @@ const OnDutyScreen = () => {
             }
             ScreenLeft={
                 <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '40%' }}>
-                 
-
-                    {/* <TouchableOpacity onPress={() => { navigation.navigate('profile') }}>
-                        <Icon name="user" size={20} color="#ffff" style={{ marginLeft: 20 }} />
-                    </TouchableOpacity> */}
                 </View>
             }
         />
     )
+    
     const [selectedLeave, setSelectedLeave] = React.useState(1);
-    // console.log('selectedLeave:', selectedLeave);
     const [fromdate, setFromDate] = React.useState(new Date());
-    // console.log('fromdate:', fromdate);
-
     const [todate, setToDate] = React.useState(new Date());
-    // console.log('todate:', todate);
-
     const [openFrom, setOpenFrom] = React.useState(false);
-    // console.log('openFrom', openFrom);
-
     const [openTo, setOpenTo] = React.useState(false);
-    // console.log('openTo',openTo);
     const [leavedays, setLeavedays] = React.useState('');
-    // console.log('leavedays:', leavedays);
     const [purpose, setPurpose] = React.useState('');
     const [placeOnDuty, setPlaceOnDuty] = React.useState('');
 
@@ -97,8 +79,8 @@ const OnDutyScreen = () => {
         let currentDate = new Date(start);
 
         while (currentDate <= end) {
-            const day = currentDate.getDay(); // 0 = Sunday
-            const formattedDate = currentDate.toISOString().split('T')[0]; // Convert to YYYY-MM-DD format
+            const day = currentDate.getDay();
+            const formattedDate = currentDate.toISOString().split('T')[0];
 
             if (day !== 0 && (formattedDate)) {
                 count++;
@@ -108,6 +90,7 @@ const OnDutyScreen = () => {
 
         return count;
     };
+    
     React.useEffect(() => {
         const getUserData = async () => {
             const userDataString = await AsyncStorage.getItem('@userData');
@@ -135,10 +118,8 @@ const OnDutyScreen = () => {
             longitude: location?.longitude,
             latitude: location?.latitude,
             device_id: DeviceuniqueId,
-
         }
-        console.log('onduty Params', params);
-        log(crashlytics, `User_onduty api calling URL: ${User_onduty_url} with body: ${params}`);
+        // log(crashlytics, `User_onduty api calling URL: ${User_onduty_url} with body: ${params}`);
 
         try {
             const response = await fetch(`${User_onduty_url}`, {
@@ -148,15 +129,11 @@ const OnDutyScreen = () => {
                 },
                 body: JSON.stringify({ params }),
             });
-            console.log('response:', response);
-
-            console.log('Response Status:', response.status);
-
+          
             const json = await response.json();
-            console.log('onduty API Response:', json);
 
             if (json && json.status.toString() === "1") {
-                console.log("Success", json.errorDetails);
+                console.warn("Success", json.errorDetails);
                 Alert.alert(
                     "Success",
                     json.errorDetails,
@@ -168,110 +145,55 @@ const OnDutyScreen = () => {
                     ]
                 );
             } else {
-                console.log("On Duty Failed", json.errorDetails);
                 Alert.alert("On Duty Failed", json.errorDetails);
             }
         } catch (error) {
-            recordError(crashlytics, error);
-            log(crashlytics, 'User_onduty API failed to fetch data');
-           // console.error('OnDutyApiSubmitapi error:', error);
+            //recordError(crashlytics, error);
+            //log(crashlytics, 'User_onduty API failed to fetch data');
             Alert.alert("Error", "An error occurred while submitting the data.");
             return null;
         }
     };
-    const backAction = () => {
-        if (navigation.canGoBack()) {
-            navigation.goBack();
-        } else {
-            navigation.dispatch(
-                StackActions.replace(
-                    'dashboard'
-                )
-            );
-        }
-    };
 
-   
     const [location, setLocation] = React.useState(null);
 
     React.useEffect(() => {
         getCurrentLocation()
             .then(coords => {
-                // console.log("User Location: ", coords);
                 setLocation(coords);
             })
-            .catch(error => console.log("Error fetching location: ", error));
+            .catch(error => console.warn("Error fetching location: ", error));
     }, []);
 
     const [dutyFromTime, setDutyFromTime] = React.useState(new Date());
-    // console.log('dutyFromTime dutyFromTime:', dutyFromTime);
     const [dutyToTime, setDutyToTime] = React.useState(new Date());
     const [showDutyFrom, setShowDutyFrom] = React.useState(false);
     const [showDutyTo, setShowDutyTo] = React.useState(false);
-
-    const DutyFromonChange = (event, selectedtime) => {
-        if (selectedtime) {
-            setDutyFromTime(selectedtime);
-        }
-        setShowDutyFrom(false);
-    };
-
-    const DutyToonChange = (event, selectedtime) => {
-        if (selectedtime) {
-            setDutyToTime(selectedtime);
-        }
-        setShowDutyTo(false);
-    };
 
     const calculateDuration = () => {
         const diffMs = dutyToTime - dutyFromTime;
         const diffMinutes = Math.floor(diffMs / (1000 * 60));
         const hours = Math.floor(diffMinutes / 60);
         const minutes = diffMinutes % 60;
-        // return `${hours}h ${minutes}m`;
         return { hours, minutes };
     };
+    
     const formatDuration = (hours, minutes) => {
         const formattedHours = String(hours).padStart(2, '0');
         const formattedMinutes = String(minutes).padStart(2, '0');
         return `${formattedHours}:${formattedMinutes}`;
     };
+    
     const { hours, minutes } = calculateDuration();
     const formattedHours = formatDuration(hours, minutes);
 
-
-    const validateDuration = () => {
-        const { hours, minutes } = calculateDuration();
-        const totalMinutes = hours * 60 + minutes;
-
-        console.log('Total Minutes:', totalMinutes);
-
-        if (selectedLeave === 1 && totalMinutes < 270) {
-            // Show confirmation alert
-            Alert.alert(
-                "Insufficient Time",
-                "Full Day requires at least 4 hours and 30 minutes.",
-                [
-                    {
-                        text: "Fill Details",
-                        onPress: () => console.log("Filling details again"),
-                        style: "cancel"
-                    }
-                ]
-            );
-        } else {
-            Alert.alert("Success", "Duty submitted successfully.");
-        }
-    };
     const formatDateTime = (date, time) => {
         const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');  // Add leading zero
+        const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
-
         const hours = String(time.getHours()).padStart(2, '0');
         const minutes = String(time.getMinutes()).padStart(2, '0');
         const seconds = String(time.getSeconds()).padStart(2, '0');
-
         return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
     };
 
@@ -311,19 +233,15 @@ const OnDutyScreen = () => {
                     style={{
                         flexDirection: 'row',
                         alignItems: 'center',
-                        backgroundColor: '#fff',
+                        backgroundColor: '#4674ed',
                         borderRadius: 30,
-                        borderColor: '#717278',
-                        borderWidth: 1,
                         height: responsiveHeight(6),
                         width: responsiveWidth(85),
                         paddingHorizontal: 10,
                         marginVertical: 10,
                         justifyContent: 'space-around',
-                        backgroundColor: '#4674ed'
                     }}
                 >
-                    {/* Full Day Option */}
                     <TouchableOpacity
                         onPress={() => setSelectedLeave(1)}
                         style={{
@@ -334,12 +252,11 @@ const OnDutyScreen = () => {
                             alignItems: 'center'
                         }}
                     >
-                        <Text style={{ fontSize: 16, color: selectedLeave === 1 ? '#4674ed' : '#000' }}>
+                        <Text style={{ fontSize: 16, color: selectedLeave === 1 ? '#4674ed' : '#fff' }}>
                             Full Day
                         </Text>
                     </TouchableOpacity>
 
-                    {/* 1st Half Option */}
                     <TouchableOpacity
                         onPress={() => setSelectedLeave(2)}
                         style={{
@@ -350,12 +267,11 @@ const OnDutyScreen = () => {
                             alignItems: 'center'
                         }}
                     >
-                        <Text style={{ fontSize: 16, color: selectedLeave === 2 ? '#4674ed' : '#000' }}>
+                        <Text style={{ fontSize: 16, color: selectedLeave === 2 ? '#4674ed' : '#fff' }}>
                             1st Half
                         </Text>
                     </TouchableOpacity>
 
-                    {/* 2nd Half Option */}
                     <TouchableOpacity
                         onPress={() => setSelectedLeave(3)}
                         style={{
@@ -366,12 +282,13 @@ const OnDutyScreen = () => {
                             alignItems: 'center'
                         }}
                     >
-                        <Text style={{ fontSize: 16, color: selectedLeave === 3 ? '#4674ed' : '#000' }}>
+                        <Text style={{ fontSize: 16, color: selectedLeave === 3 ? '#4674ed' : '#fff' }}>
                             2nd Half
                         </Text>
                     </TouchableOpacity>
                 </View>
-                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>From Date</Text>
+                
+                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: '#000' }}>From Date</Text>
                 <View style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -385,28 +302,30 @@ const OnDutyScreen = () => {
                     paddingHorizontal: 10,
                     marginVertical: 10,
                 }}>
-                    <Text style={{ marginLeft: 10, fontSize: 16 }}>
+                    <Text style={{ marginLeft: 10, fontSize: 16, color: '#000' }}>
                         {fromdate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
                     </Text>
                     <TouchableOpacity onPress={() => setOpenFrom(true)}>
                         <Icons name="calendar-alt" size={22} color="#4674ed" style={{ marginRight: 10 }} />
                     </TouchableOpacity>
-                    <DatePicker
-                        modal
-                        open={openFrom}
-                        date={fromdate}
-                        mode="date"
-                        locale="auto"
-                        onConfirm={(selectedDate) => {
-                            setOpenFrom(false);
-                            setFromDate(selectedDate);
-                            const days = calculateLeaveDays(selectedDate, todate);
-                            setLeavedays(days.toString());
-                        }}
-                        onCancel={() => setOpenFrom(false)}
-                    />
                 </View>
-                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>To Date</Text>
+                
+                {/* From Date Picker */}
+                <DatePicker
+                    modal
+                    open={openFrom}
+                    date={fromdate}
+                    mode="date"
+                    onConfirm={(selectedDate) => {
+                        setOpenFrom(false);
+                        setFromDate(selectedDate);
+                        const days = calculateLeaveDays(selectedDate, todate);
+                        setLeavedays(days.toString());
+                    }}
+                    onCancel={() => setOpenFrom(false)}
+                />
+                
+                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: '#000' }}>To Date</Text>
                 <View style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -420,32 +339,35 @@ const OnDutyScreen = () => {
                     paddingHorizontal: 10,
                     marginVertical: 10,
                 }}>
-                    <Text style={{ marginLeft: 10, fontSize: 16 }}>
+                    <Text style={{ marginLeft: 10, fontSize: 16, color: '#000' }}>
                         {todate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
                     </Text>
                     <TouchableOpacity onPress={() => setOpenTo(true)}>
                         <Icons name="calendar-alt" size={22} color="#4674ed" style={{ marginRight: 10 }} />
                     </TouchableOpacity>
-                    <DatePicker
-                        modal
-                        open={openTo}
-                        date={todate}
-                        mode="date"
-                        locale="auto"
-                        onConfirm={(selectedDate) => {
-                            setOpenTo(false);
-                            setToDate(selectedDate);
-                            const days = calculateLeaveDays(fromdate, selectedDate);
-                            setLeavedays(days.toString());
-                        }}
-                        onCancel={() => setOpenTo(false)}
-                    />
                 </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginLeft: -10, }}>
-                    <Text style={{ marginLeft: -50, fontSize: 16, fontWeight: 'bold' }}>Time From</Text>
-                    <Text style={{ marginLeft: -40, fontSize: 16, fontWeight: 'bold' }}>Time To</Text>
+                
+                {/* To Date Picker */}
+                <DatePicker
+                    modal
+                    open={openTo}
+                    date={todate}
+                    mode="date"
+                    onConfirm={(selectedDate) => {
+                        setOpenTo(false);
+                        setToDate(selectedDate);
+                        const days = calculateLeaveDays(fromdate, selectedDate);
+                        setLeavedays(days.toString());
+                    }}
+                    onCancel={() => setOpenTo(false)}
+                />
+                
+                <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginLeft: -10 }}>
+                    <Text style={{ marginLeft: -50, fontSize: 16, fontWeight: 'bold', color: '#000' }}>Time From</Text>
+                    <Text style={{ marginLeft: -40, fontSize: 16, fontWeight: 'bold', color: '#000' }}>Time To</Text>
                 </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', }}>
+                
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <View
                         style={{
                             flexDirection: 'row',
@@ -462,20 +384,12 @@ const OnDutyScreen = () => {
                         }}>
                         <TouchableOpacity onPress={() => setShowDutyFrom(true)} style={{ flexDirection: 'row', alignItems: 'center' }}>
                             <Text style={{ color: '#003f5c', fontSize: 16, marginRight: 25 }}>
-                                {dutyFromTime.toLocaleTimeString()}
+                                {dutyFromTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </Text>
                             <Icontime name="time-outline" size={30} color="#4674ed" />
                         </TouchableOpacity>
-                        {showDutyFrom && (
-                            <DateTimePicker
-                                value={dutyFromTime}
-                                mode="time"
-                                display="default"
-                                onChange={DutyFromonChange}
-                            />
-                        )}
                     </View>
-                    {/* Duty To Picker */}
+                    
                     <View
                         style={{
                             flexDirection: 'row',
@@ -492,145 +406,154 @@ const OnDutyScreen = () => {
                         }}>
                         <TouchableOpacity onPress={() => setShowDutyTo(true)} style={{ flexDirection: 'row', alignItems: 'center' }}>
                             <Text style={{ color: '#003f5c', fontSize: 16, marginRight: 25 }}>
-                                {dutyToTime.toLocaleTimeString()}
+                                {dutyToTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </Text>
                             <Icontime name="time-outline" size={30} color="#4674ed" />
                         </TouchableOpacity>
-                        {showDutyTo && (
-                            <DateTimePicker
-                                value={dutyToTime}
-                                mode="time"
-                                display="default"
-                                onChange={DutyToonChange}
-                            />
-                        )}
                     </View>
                 </View>
 
-                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Duty Days / Hrs</Text>
-                <View 
-                 style={{
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 30,
-    borderColor: '#717278',
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginVertical: 10,
-    width: '100%',          // 🔑 responsive
-    minHeight: responsiveHeight(6),
-  }}
-                >
+                {/* From Time Picker */}
+                <DatePicker
+                    modal
+                    open={showDutyFrom}
+                    date={dutyFromTime}
+                    mode="time"
+                    onConfirm={(selectedTime) => {
+                        setShowDutyFrom(false);
+                        setDutyFromTime(selectedTime);
+                    }}
+                    onCancel={() => setShowDutyFrom(false)}
+                />
+
+                {/* To Time Picker */}
+                <DatePicker
+                    modal
+                    open={showDutyTo}
+                    date={dutyToTime}
+                    mode="time"
+                    onConfirm={(selectedTime) => {
+                        setShowDutyTo(false);
+                        setDutyToTime(selectedTime);
+                    }}
+                    onCancel={() => setShowDutyTo(false)}
+                />
+
+                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: '#000' }}>Duty Days / Hrs</Text>
+                <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    borderRadius: 30,
+                    borderColor: '#717278',
+                    borderWidth: 1,
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    marginVertical: 10,
+                    width: '100%',
+                    minHeight: responsiveHeight(6),
+                    backgroundColor: '#fff',
+                }}>
                     <TextInput
-                        style={{  color: 'black', flex: 1, fontSize: 16, }}
+                        style={{ color: '#000', flex: 1, fontSize: 16 }}
                         placeholder="No of Days "
                         keyboardType="numeric"
                         placeholderTextColor="#003f5c"
                         value={leavedays}
-                        editable={false} // Disable manual input
+                        editable={false}
                     />
-
-
-                     {/* Hours */}
-  <Text
-    style={{
-      fontSize: 15,
-      color: '#003f5c',
-      marginHorizontal: 8,
-      textAlign: 'right',
-      flexShrink: 1,        // 🔑 prevents overflow
-    }}
-  >
-    {`${hours}h ${minutes}m`}
-  </Text>
+                    
+                    <Text style={{
+                        fontSize: 15,
+                        color: '#003f5c',
+                        marginHorizontal: 8,
+                        textAlign: 'right',
+                        flexShrink: 1,
+                    }}>
+                        {`${hours}h ${minutes}m`}
+                    </Text>
 
                     <Ionbriefcase name="briefcase-outline" size={22} color="#4674ed" style={{ marginRight: 10 }} />
                 </View>
 
-                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>
-  Place On Duty
-</Text>
+                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: '#000' }}>
+                    Place On Duty
+                </Text>
+                <View
+                    onStartShouldSetResponder={() => true}
+                    onResponderGrant={() => placeRef.current?.focus()}
+                    style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        backgroundColor: '#fff',
+                        borderRadius: 30,
+                        borderColor: '#717278',
+                        borderWidth: 1,
+                        height: responsiveHeight(12),
+                        width: responsiveWidth(85),
+                        paddingHorizontal: 10,
+                        marginVertical: 10,
+                        marginTop: 10,
+                    }}
+                >
+                    <TextInput
+                        ref={placeRef}
+                        style={{
+                            height: 50,
+                            color: '#000',
+                            fontSize: 17,
+                            flex: 1,
+                        }}
+                        placeholder="Location Address"
+                        keyboardType="default"
+                        placeholderTextColor="#003f5c"
+                        value={placeOnDuty}
+                        onChangeText={setPlaceOnDuty}
+                    />
+                    <IconMap
+                        name="map-marker-alt"
+                        size={22}
+                        color="#4674ed"
+                        style={{ marginRight: 20, marginVertical: 10, marginTop: 10 }}
+                    />
+                </View>
 
-<View
-  onStartShouldSetResponder={() => true}             // 🔑 tap anywhere
-  onResponderGrant={() => placeRef.current?.focus()} // 🔑 focus input
-  style={{
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    borderRadius: 30,
-    borderColor: '#717278',
-    borderWidth: 1,
-    height: responsiveHeight(12),    // ❌ unchanged
-    width: responsiveWidth(85),      // ❌ unchanged
-    paddingHorizontal: 10,
-    marginVertical: 10,
-    marginTop: 10,
-  }}
->
-  <TextInput
-    ref={placeRef}
-    style={{
-      height: 50,
-      color: 'black',
-      fontSize: 17,
-      flex: 1,
-    }}
-    placeholder="Location Address"
-    keyboardType="default"
-    placeholderTextColor="#003f5c"
-    value={placeOnDuty}
-    onChangeText={setPlaceOnDuty}
-  />
+                <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: '#000' }}>
+                    Purpose
+                </Text>
+                <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={() => purposeRef.current?.focus()}
+                    style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        backgroundColor: '#fff',
+                        borderColor: '#717278',
+                        borderWidth: 1,
+                        borderRadius: 30,
+                        width: '100%',
+                        minHeight: responsiveHeight(12),
+                        paddingHorizontal: 10,
+                        marginVertical: 10,
+                    }}
+                >
+                    <TextInput
+                        ref={purposeRef}
+                        style={{
+                            flex: 1,
+                            color: '#000',
+                            fontSize: 17,
+                            paddingTop: 10,
+                        }}
+                        placeholder="Purpose"
+                        keyboardType="default"
+                        placeholderTextColor="#003f5c"
+                        value={purpose}
+                        onChangeText={setPurpose}
+                        multiline
+                        textAlignVertical="top"
+                    />
+                </TouchableOpacity>
 
-  <IconMap
-    name="map-marker-alt"
-    size={22}
-    color="#4674ed"
-    style={{ marginRight: 20, marginVertical: 10, marginTop: 10 }}
-  />
-</View>
-
-             <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>
-  Purpose
-</Text>
-
-<TouchableOpacity
-  activeOpacity={1}
-  onPress={() => purposeRef.current?.focus()}   // 🔑 tap anywhere focuses input
-  style={{
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    borderColor: '#717278',
-    borderWidth: 1,
-    borderRadius: 30,
-    width: '100%',                              // 🔑 responsive
-    minHeight: responsiveHeight(12),            // 🔑 same visual height
-    paddingHorizontal: 10,
-    marginVertical: 10,
-  }}
->
-  <TextInput
-    ref={purposeRef}
-    style={{
-      flex: 1,
-      color: 'black',
-      fontSize: 17,
-      paddingTop: 10,                           // 🔑 keeps text centered visually
-    }}
-    placeholder="Purpose"
-    keyboardType="default"
-    placeholderTextColor="#003f5c"
-    value={purpose}
-    onChangeText={setPurpose}
-    multiline                                   // 🔑 allows full usage
-    textAlignVertical="top"                     // 🔑 Android fix
-  />
-</TouchableOpacity>
-
-                
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <TouchableOpacity
                         onPress={() => {
@@ -656,13 +579,13 @@ const OnDutyScreen = () => {
                                 return;
                             }
 
-                            OnDutyApiSubmitapi(); // Only submit when duration is valid
+                            OnDutyApiSubmitapi();
                         }}
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            backgroundColor: 'red',
+                            backgroundColor: '#4674ed',
                             borderRadius: 10,
                             borderColor: '#717278',
                             borderWidth: 1,
@@ -677,12 +600,12 @@ const OnDutyScreen = () => {
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                        onPress={clearFormData}  // Clear all form data
+                        onPress={clearFormData}
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            backgroundColor: 'grey',
+                            backgroundColor: '#717278',
                             borderRadius: 10,
                             borderColor: '#717278',
                             borderWidth: 1,
@@ -697,14 +620,12 @@ const OnDutyScreen = () => {
                 </View>
             </ScrollView>
         </View>
-    )
+    , [selectedLeave, fromdate, todate, leavedays, placeOnDuty, purpose, dutyFromTime, dutyToTime, hours, minutes, openFrom, openTo, showDutyFrom, showDutyTo]);
 
     return (
         <ScreenComponentView
             MainHeadingChild={RenderHeaderView}
-
             MainBodyChild={RenderBodyView}
-        //   MainBottomChild={RenderBottomView}
         />
     );
 }

@@ -17,7 +17,7 @@ const getCurrentLocation = async () => {
 
   const permissionGranted = await hasLocationPermission();
   if (!permissionGranted) {
-    console.log("Location permission not granted");
+    // console.log("Location permission not granted");
     return null; // Return null to signal location not available
   }
 
@@ -29,12 +29,12 @@ const getCurrentLocation = async () => {
           const address = await getAddressFromCoordinates(latitude, longitude);
           resolve({ latitude, longitude, address });
         } catch (error) {
-          console.log('Getting location error in getCurrentLocation: ', error);
+          // console.log('Getting location error in getCurrentLocation: ', error);
           resolve(null); // Return null if address fails
         }
       },
       error => {
-        console.log('Error getting location in getCurrentLocation: ', error);
+        // console.log('Error getting location in getCurrentLocation: ', error);
         resolve(null); // Return null instead of infinite retry
       },
       {
@@ -54,13 +54,13 @@ const getAddressFromCoordinates = async (latitude, longitude) => {
       `https://api.eenadu.net/newmobileapis/getGEOOpenstreetmap.php?lat=${latitude}&lon=${longitude}&fetchtype=EXACT`
     );
     if (!response.ok) {
-      console.log(`HTTP error! status in getAddressFromCoordinates: ${response.status}`);
+      // console.log(`HTTP error! status in getAddressFromCoordinates: ${response.status}`);
     }
     const data = await response.json();
-    console.log('data:', data.address.address);
+    // console.log('data:', data.address.address);
     return data.address;
   } catch (error) {
-    console.log('Error fetching address in getAddressFromCoordinates: ', error);
+    // console.log('Error fetching address in getAddressFromCoordinates: ', error);
     return null;
   }
 };

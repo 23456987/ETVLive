@@ -43,7 +43,6 @@ const OnDutyDetail = () => {
         todate:todate.toISOString().split('T')[0]
       };
 
-      console.log('Onduty Params:', params);
 
       try {
         const response = await fetch("http://125.16.146.114/Etvb_hrms/api/ondutydetails", {
@@ -55,10 +54,9 @@ const OnDutyDetail = () => {
         });
 
         const json = await response.json();
-        console.log('Onduty response:', json);
         setondutyData(json);
       } catch (error) {
-        console.log("Onduty Fetch Error:", error);
+        console.warn("Onduty Fetch Error:", error);
       }
     };
 

@@ -34,7 +34,8 @@ const AppUpdateChecker = () => {
         // No need for status listeners or custom UI logic.
       }
     } catch (error) {
-      console.log("In-App Update check failed:", error);
+      console.warn("In-App Update check failed:", error);
+      // console.log("In-App Update check failed:", error);
       // You might show a generic Alert here, but typically for Immediate flow, 
       // failure means the user must manually update via the Play Store.
     }

@@ -3,14 +3,12 @@ import React from 'react';
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
 import IonArrow from 'react-native-vector-icons/Ionicons';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import Ionicon from 'react-native-vector-icons/Ionicons';
+import { StackActions} from '@react-navigation/native';
 import {
     responsiveHeight,
     responsiveWidth,
 } from 'react-native-responsive-dimensions';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import { useNavigation} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DeviceInfo from 'react-native-device-info';
 
@@ -33,7 +31,7 @@ const ProfileScreen = () => {
                         }}>
                             <IonArrow name="arrow-back-outline" size={25} color="#ffff" style={{ marginRight: 10 }} />
                         </TouchableOpacity>
-                        <Text style={{ color: '#ffff', fontSize: 20 }}>My Profile</Text>
+                        <Text style={{ color: '#ffff', fontSize: 20}}>My Profile</Text>
                         <Text style={{ color: '#ffff', fontSize: 10, marginTop: 8 }}> {app_version}</Text>
                     </View>
                 }
@@ -41,33 +39,8 @@ const ProfileScreen = () => {
         ),
         []
     );
-    const requestGalleryPermission = async () => {
-        try {
-            let galleryPermission;
-
-            if (Platform.OS === 'android') {
-                if (Platform.Version >= 33) { // Android 13+
-                    galleryPermission = await request(PERMISSIONS.ANDROID.READ_MEDIA_IMAGES);
-                } else {
-                    galleryPermission = await request(PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE);
-                }
-            } else if (Platform.OS === 'ios') {
-                galleryPermission = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
-            }
-
-            if (galleryPermission === RESULTS.GRANTED) {
-                console.log('Gallery access granted');
-            } else if (galleryPermission === RESULTS.DENIED) {
-                console.log('Gallery access denied');
-            } else if (galleryPermission === RESULTS.BLOCKED) {
-                console.log('Gallery access blocked; guide user to settings');
-            }
-        } catch (error) {
-           // console.error('Error requesting gallery permission:', error);
-        }
-    };
+ 
     const [profileData, setProfileData] = React.useState('');
-    console.log('profileData:', profileData);
 
     React.useEffect(() => {
         const getUserData = async () => {
@@ -91,7 +64,7 @@ const ProfileScreen = () => {
                 <View
                     style={{
                         width: responsiveWidth(35), height: responsiveWidth(35), borderRadius: responsiveWidth(20),
-                        backgroundColor: '#ffff', alignItems: 'center', justifyContent: 'center',
+                        backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
                         position: 'relative', borderWidth: 1, borderColor: 'gray', marginTop: 5
                     }} >
 
@@ -100,92 +73,88 @@ const ProfileScreen = () => {
                             source={{ uri: item.filepath }}
                         /> : null
                     }
-                    {/* Camera Icon */}
-                    {/* <TouchableOpacity onPress={requestGalleryPermission}>
-                        <Ionicon name="camera" size={30} color="#4674ed"
-                            style={{ position: 'absolute', borderRadius: 20, backgroundColor: 'white', marginTop: 20, marginLeft: 40, padding: 5, backgroundColor: 'lightgray' }} />
-                    </TouchableOpacity> */}
+                
                 </View>
 
                 {/* Profile Name */}
-                <Text style={{ fontSize: 18, marginTop: 15, fontWeight: 'bold', marginBottom: 10 }}>{item?.empname}</Text>
+                <Text style={{ fontSize: 18, marginTop: 15, fontWeight: 'bold', marginBottom: 10,color: '#000'}}>{item?.empname}</Text>
 
                 {/* Employee Code and Department */}
                 <ScrollView>
                     <View style={{ width: responsiveWidth(85), marginTop: 15 }}>
                         {/* Employee Code */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Employee Code</Text>
+                            <Text style={{ fontSize: 16,color: '#000'}}>Employee Code</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.userid}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.userid}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10, width: responsiveWidth(85), }} />
 
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Designation</Text>
+                            <Text style={{ fontSize: 16, color: '#000'}}>Designation</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.designation}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.designation}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10, }} />
                         {/* Designation */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Place of Work</Text>
-                            <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.unit}</Text>
+                            <Text style={{ fontSize: 16, color: '#000'}}>Place of Work</Text>
+                            <View style={{ width: responsiveWidth(45)}}>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.unit}</Text>
                             </View>
                         </View>
 
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Company</Text>
+                            <Text style={{ fontSize: 16, color: '#000'}}>Company</Text>
                             <View style={{ width: responsiveWidth(55), marginRight: -35 }}>
-                                <Text style={{ fontSize: 16, }}>{item?.comp}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.comp}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />
 
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Date of Birth</Text>
+                            <Text style={{ fontSize: 16, color: '#000'}}>Date of Birth</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.dob}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.dob}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Date of Joining</Text>
+                            <Text style={{ fontSize: 16, color: '#000' }}>Date of Joining</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.doj}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.doj}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />
 
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>PF Number</Text>
+                            <Text style={{ fontSize: 16, color: '#000' }}>PF Number</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.pf}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.pf}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>UAN Number</Text>
+                            <Text style={{ fontSize: 16, color: '#000'}}>UAN Number</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.uan}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.uan}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Mobile Number</Text>
+                            <Text style={{ fontSize: 16, color: '#000'}}>Mobile Number</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.mob}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.mob}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
-                            <Text style={{ fontSize: 16, }}>Blood Group</Text>
+                            <Text style={{ fontSize: 16, color: '#000'}}>Blood Group</Text>
                             <View style={{ width: responsiveWidth(45) }}>
-                                <Text style={{ fontSize: 16, }}>{item?.bloodgrp}</Text>
+                                <Text style={{ fontSize: 16, color: '#000'}}>{item?.bloodgrp}</Text>
                             </View>
                         </View>
                         <View style={{ height: 1, backgroundColor: '#e3e8e5', marginVertical: 10 }} />

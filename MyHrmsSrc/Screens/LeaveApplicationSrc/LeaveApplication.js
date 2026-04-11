@@ -1,10 +1,10 @@
-import { View, Text, TouchableOpacity, TextInput, FlatList, ScrollView, Alert } from 'react-native'
+import { View, Text, TouchableOpacity, TextInput, FlatList, ScrollView, Alert, StackActions, Platform } from 'react-native'
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
 import IonArrow from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { responsiveHeight, responsiveWidth, } from 'react-native-responsive-dimensions';
+import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
 import Icons from 'react-native-vector-icons/FontAwesome5';
 import Ionbriefcase from 'react-native-vector-icons/Ionicons';
 import Ionmobile from 'react-native-vector-icons/FontAwesome5'
@@ -15,63 +15,70 @@ import { days_check_url, Leavetypes_url, leave_Submit_url } from '../../NetWorkF
 import DeviceInfo from 'react-native-device-info';
 import { getDeviceId } from '../../utils/deviceId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { log } from '@react-native-firebase/crashlytics';
+// import crashlytics from '@react-native-firebase/crashlytics';
 
 const LeaveAppilication = () => {
     const navigation = useNavigation();
     const [leaveData, setLeaveData] = React.useState(null);
-    // console.log('leaveData',leaveData?.message?.0.leavecode);
+    
     const leaveOptions = React.useMemo(() => {
         if (!leaveData?.message) return [];
-
+        
+        // Handle both array and object responses
+        if (Array.isArray(leaveData.message)) {
+            return leaveData.message.map(item => ({
+                label: item["leavetype "] || item.leavetype,
+                value: item["leavecode"] || item.leavecode
+            }));
+        }
+        
         return Object.keys(leaveData.message)
             .filter(key => !isNaN(key))
             .map(key => {
                 const item = leaveData.message[key];
                 return {
-                    label: item["leavetype "], // note: key has a space
-                    value: item["leavecode"]
+                    label: item["leavetype "] || item.leavetype,
+                    value: item["leavecode"] || item.leavecode
                 };
             });
     }, [leaveData]);
-    console.log('leaveOptions:', leaveOptions);
 
     const [leaveSubmitData, setLeaveSubmitData] = React.useState('');
-    console.log('leaveSubmitData:', leaveSubmitData);
     const route = useRoute();
     const [dashUserId, setDashUserId] = React.useState('');
-    console.log('leavedashUserId:', dashUserId);
 
     React.useEffect(() => {
         const getUserData = async () => {
-            const userDataString = await AsyncStorage.getItem('@userData');
-            const userData = userDataString ? JSON.parse(userDataString) : null;
-            const DashUserId = userData?.data?.userid;
-            console.log('DashUserId:', DashUserId);
-            setDashUserId(DashUserId);
+            try {
+                const userDataString = await AsyncStorage.getItem('@userData');
+                const userData = userDataString ? JSON.parse(userDataString) : null;
+                const DashUserId = userData?.data?.userid;
+                setDashUserId(DashUserId);
+            } catch (error) {
+                console.warn('Error getting user data:', error);
+            }
         };
         getUserData();
     }, []);
 
     const LeaveSubmitApi = async () => {
-       const DeviceuniqueId = await getDeviceId();
-
-        console.log('DeviceuniqueId:', DeviceuniqueId);
+        if (!validateForm()) return;
+        
+        const DeviceuniqueId = await getDeviceId();
 
         const params = {
             username: dashUserId,
             shfttype: `${selectedLeave}`,
             leavetype: selectedLeaveType,
-            leavestart: fromdate,
-            leaveend: todate,
-            leavediff: leaveSubmitData?.message?.toString(),
+            leavestart: formatDate(fromdate),
+            leaveend: formatDate(todate),
+            leavediff: leaveSubmitData?.message?.toString() || leaveSubmitData?.toString() || '',
             reason: reason,
             address: leaveAddress,
             contactno: contactNumber,
             device_id: DeviceuniqueId
         };
 
-        console.log("leave_Submit Params:", params);
 
         try {
             const response = await fetch(`${leave_Submit_url}`, {
@@ -82,39 +89,67 @@ const LeaveAppilication = () => {
                 body: JSON.stringify({ params }),
             });
 
-            // console.log('leave_Submit response:', response);
-
             const json = await response.json();
-            console.log('leave_Submit json:', json);
 
-            // return json;
-            if (json && json.status.toString() === "1") {
-                console.log("Success", json.errorDetails);
+            if (json && json.status?.toString() === "1") {
                 Alert.alert(
                     "Success",
-                    json.errorDetails,
+                    json.errorDetails || "Leave application submitted successfully",
                     [
                         {
                             text: "OK",
-                            onPress: () => navigation.navigate('dashboard'),
+                            onPress: () => {
+                                clearFormData();
+                                navigation.navigate('dashboard');
+                            },
                         },
                     ]
                 );
             } else {
-                console.log("leave_Submit Failed", json.errorDetails);
-                Alert.alert("leave_Submit Failed", json.errorDetails);
+                Alert.alert("Submission Failed", json.errorDetails || "Failed to submit leave application");
             }
         } catch (error) {
-            recordError(crashlytics, error);
-            log(crashlytics, 'leave_Submit API failed to fetch data');
-            console.log('leave_Submit Api Error:', error);
+            Alert.alert("Error", "Network error. Please try again.");
         }
     };
-    const LeaveApi = async () => {
-        console.log('Leavetypes_url:', Leavetypes_url);
-      const DeviceuniqueId = await getDeviceId();
+    
+    const validateForm = () => {
+        if (!selectedLeaveType) {
+            Alert.alert("Validation Error", "Please select leave type");
+            return false;
+        }
+        if (!reason || reason.trim() === '') {
+            Alert.alert("Validation Error", "Please enter purpose");
+            return false;
+        }
+        if (!leaveAddress || leaveAddress.trim() === '') {
+            Alert.alert("Validation Error", "Please enter leave address");
+            return false;
+        }
+        if (!contactNumber || contactNumber.trim() === '') {
+            Alert.alert("Validation Error", "Please enter contact number");
+            return false;
+        }
+        if (contactNumber.length < 10) {
+            Alert.alert("Validation Error", "Please enter valid contact number");
+            return false;
+        }
+        if (fromdate > todate) {
+            Alert.alert("Validation Error", "From date cannot be greater than To date");
+            return false;
+        }
+        return true;
+    };
+    
+    const formatDate = (date) => {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    };
 
-        console.log('leaveDeviceuniqueId::', DeviceuniqueId);
+    const LeaveApi = async () => {
+        if (!dashUserId) return;
+        
+        const DeviceuniqueId = await getDeviceId();
+        
         try {
             const requestBody = {
                 params: {
@@ -122,7 +157,7 @@ const LeaveAppilication = () => {
                     device_id: DeviceuniqueId,
                 },
             };
-            // console.log('requestBody::', requestBody);
+            
             const response = await fetch(`${Leavetypes_url}`, {
                 method: "POST",
                 headers: {
@@ -130,31 +165,35 @@ const LeaveAppilication = () => {
                 },
                 body: JSON.stringify(requestBody),
             });
-            // console.log('Leavetypes_url response:',response);
+            
             const json = await response.json();
-            console.log('json::', json);
-            setLeaveData(json)
+            setLeaveData(json);
             return json;
         } catch (error) {
-            console.log('Leavetypes_urlError:');
+            console.warn('Leavetypes_url Error:', error);
+            Alert.alert("Error", "Failed to fetch leave types");
         }
     }
+    
     const DaysCheckApi = async () => {
-  const DeviceuniqueId = await getDeviceId();
-
-        console.log('leaveDeviceuniqueId::', DeviceuniqueId);
+        if (!dashUserId || !selectedLeaveType || !selectedLeave || !fromdate || !todate) {
+            return;
+        }
+        
+        const DeviceuniqueId = await getDeviceId();
+        
         try {
             const requestBody = {
                 params: {
                     username: dashUserId,
                     leavetype: selectedLeaveType,
                     shifttype: selectedLeave,
-                    leavestart: fromdate,
-                    leaveend: todate,
+                    leavestart: formatDate(fromdate),
+                    leaveend: formatDate(todate),
                     device_id: DeviceuniqueId,
                 },
             };
-            console.log('requestBody:', requestBody);
+            
             const response = await fetch(`${days_check_url}`, {
                 method: "POST",
                 headers: {
@@ -162,36 +201,44 @@ const LeaveAppilication = () => {
                 },
                 body: JSON.stringify(requestBody),
             });
-            console.log('days_check_url response:', response);
+            
             const json = await response.json();
-            console.log('days_check_url json:', json);
-            setLeaveSubmitData(json)
+            setLeaveSubmitData(json);
             return json;
         } catch (error) {
-            console.log('DaysCheckApiError:', error);
+            console.warn('DaysCheckApiError:', error);
         }
     }
 
     React.useEffect(() => {
         if (dashUserId) {
             LeaveApi();
-            // DaysCheckApi();
         }
     }, [dashUserId]);
+    
+    React.useEffect(() => {
+        if (dashUserId && selectedLeaveType && fromdate && todate) {
+            DaysCheckApi();
+        }
+    }, [selectedLeaveType, fromdate, todate, selectedLeave]);
+    
     const clearFormData = () => {
         setSelectedLeave(1);
+        setSelectedLeaveType(null);
         setFromDate(new Date());
         setToDate(new Date());
-        setReason();
-        setLeaveAddress();
-        setContactNumber();
+        setReason('');
+        setLeaveAddress('');
+        setContactNumber('');
+        setLeaveSubmitData('');
     };
+    
     const app_version = DeviceInfo.getVersion();
-    const RenderHeaderView = React.useMemo(() =>
+    
+    const RenderHeaderView = React.useMemo(() => (
         <MainHeaderComponent
             ScreenRight={
                 <View
-                    collapsable={true}
                     style={{
                         flexDirection: 'row',
                         justifyContent: 'space-between',
@@ -209,73 +256,50 @@ const LeaveAppilication = () => {
                             navigation.dispatch(StackActions.replace('attendance'));
                         }
                     }}>
-                        <IonArrow name="arrow-back-outline" size={22} color="#ffff" style={{ marginRight: 10 }} />
-
+                        <IonArrow name="arrow-back-outline" size={22} color="#fff" style={{ marginRight: 10 }} />
                     </TouchableOpacity>
-                    <Text style={{ color: '#ffff', fontSize: 20 }}>Leave Appilication</Text>
-                    <Text style={{ color: '#ffff', fontSize: 10, marginTop: 8 }}> {app_version}</Text>
-
+                    <Text style={{ color: '#fff', fontSize: 20 }}>Leave Application</Text>
+                    <Text style={{ color: '#fff', fontSize: 10, marginTop: 8 }}>{app_version}</Text>
                 </View>
             }
             ScreenLeft={
-                <View collapsable={true} style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '30%' }}>
-                   
+                <View style={{ alignSelf: 'center', flexDirection: 'row', marginLeft: '30%' }}>
                 </View>
             }
         />
-    )
+    ), [navigation, app_version]);
 
     const [fromdate, setFromDate] = React.useState(new Date());
-    // console.log('fromdate:', fromdate);
-
     const [todate, setToDate] = React.useState(new Date());
-    // console.log('todate:', todate);
+    
+    const colors = {
+        text: '#000',
+        placeholder: '#999',
+    };
 
     const [openFrom, setOpenFrom] = React.useState(false);
-    // console.log('openFrom',openFrom);
-
     const [openTo, setOpenTo] = React.useState(false);
-    // console.log('openTo',openTo);
-
-    const [leavedays, setLeavedays] = React.useState('');
-    // console.log('leavedays:', leavedays);
-
     const [contactNumber, setContactNumber] = React.useState('');
-    // console.log('contactNumber:', contactNumber);
-
     const [reason, setReason] = React.useState('');
-    // console.log('reason:', reason);
-
     const [leaveAddress, setLeaveAddress] = React.useState('');
-    // console.log('leaveAddress:', leaveAddress);
     const [selectedLeaveType, setSelectedLeaveType] = React.useState(null);
-    console.log('selectedLeaveType:', selectedLeaveType);
-
     const [selectedLeave, setSelectedLeave] = React.useState(1);
-    console.log('selectedLeave:', selectedLeave);
-    
 
-    const RenderBodyMainView = React.useMemo(() =>
-        <ScrollView keyboardShouldPersistTaps="handled">
-
-
+    const RenderBodyMainView = React.useMemo(() => (
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <View
                 style={{
                     flexDirection: 'row',
                     alignItems: 'center',
-                    backgroundColor: '#fff',
+                    backgroundColor: '#4674ed',
                     borderRadius: 30,
-                    borderColor: '#717278',
-                    borderWidth: 1,
                     height: responsiveHeight(6),
                     width: responsiveWidth(85),
                     paddingHorizontal: 10,
                     marginVertical: 10,
                     justifyContent: 'space-around',
-                    backgroundColor: '#4674ed'
                 }}
             >
-                {/* Full Day Option */}
                 <TouchableOpacity
                     onPress={() => setSelectedLeave(1)}
                     style={{
@@ -286,12 +310,11 @@ const LeaveAppilication = () => {
                         alignItems: 'center'
                     }}
                 >
-                    <Text style={{ fontSize: 16, color: selectedLeave === 1 ? '#4674ed' : '#000' }}>
+                    <Text style={{ fontSize: 16, color: selectedLeave === 1 ? '#4674ed' : '#fff' }}>
                         Full Day
                     </Text>
                 </TouchableOpacity>
 
-                {/* 1st Half Option */}
                 <TouchableOpacity
                     onPress={() => setSelectedLeave(2)}
                     style={{
@@ -302,12 +325,11 @@ const LeaveAppilication = () => {
                         alignItems: 'center'
                     }}
                 >
-                    <Text style={{ fontSize: 16, color: selectedLeave === 2 ? '#4674ed' : '#000' }}>
+                    <Text style={{ fontSize: 16, color: selectedLeave === 2 ? '#4674ed' : '#fff' }}>
                         1st Half
                     </Text>
                 </TouchableOpacity>
 
-                {/* 2nd Half Option */}
                 <TouchableOpacity
                     onPress={() => setSelectedLeave(3)}
                     style={{
@@ -318,13 +340,13 @@ const LeaveAppilication = () => {
                         alignItems: 'center'
                     }}
                 >
-                    <Text style={{ fontSize: 16, color: selectedLeave === 3 ? '#4674ed' : '#000' }}>
+                    <Text style={{ fontSize: 16, color: selectedLeave === 3 ? '#4674ed' : '#fff' }}>
                         2nd Half
                     </Text>
                 </TouchableOpacity>
             </View>
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Select leave type</Text>
-
+            
+            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: colors.text }}>Select Leave Type</Text>
             <View style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -350,86 +372,114 @@ const LeaveAppilication = () => {
                     placeholder="Select Leave Type"
                     value={selectedLeaveType}
                     onChange={item => setSelectedLeaveType(item.value)}
+                    placeholderStyle={{ color: colors.placeholder }}
+                    selectedTextStyle={{ color: colors.text }}
+                    itemTextStyle={{ color: colors.text }}
                 />
-                {/* <DatePicker/> */}
             </View>
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>From Date</Text>
-            <View style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                backgroundColor: '#fff',
-                borderRadius: 30,
-                borderColor: '#717278',
-                borderWidth: 1,
-                height: responsiveHeight(6),
-                width: responsiveWidth(85),
-                paddingHorizontal: 10,
-                marginVertical: 10,
-            }}>
-                <Text style={{ marginLeft: 10, fontSize: 16 }}>
-                    {fromdate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
-                </Text>
-                <TouchableOpacity onPress={() => setOpenFrom(true)}>
-                    <Icons name="calendar-alt" size={22} color="#4674ed" style={{ marginRight: 10 }} />
-                </TouchableOpacity>
-                {leaveData?.message?.min_date && leaveData?.message?.max_date && (
-                    <DatePicker
-                        modal
-                        open={openFrom}
-                        date={fromdate}
-                        mode="date"
-                        locale="auto"
-                        minimumDate={new Date(leaveData.message.min_date)}
-                        maximumDate={new Date(leaveData.message.max_date)}
-                        onConfirm={(selectedDate) => {
-                            setOpenFrom(false);
-                            setFromDate(selectedDate);
-                        }}
-                        onCancel={() => setOpenFrom(false)}
-                    />
-                )}
-            </View>
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>To Date</Text>
-            <View style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                backgroundColor: '#fff',
-                borderRadius: 30,
-                borderColor: '#717278',
-                borderWidth: 1,
-                height: responsiveHeight(6),
-                width: responsiveWidth(85),
-                paddingHorizontal: 10,
-                marginVertical: 10,
-            }}>
-                <Text style={{ marginLeft: 10, fontSize: 16 }}>
-                    {todate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
-                </Text>
-                <TouchableOpacity onPress={() => setOpenTo(true)}>
-                    <Icons name="calendar-alt" size={22} color="#4674ed" style={{ marginRight: 10 }} />
-                </TouchableOpacity>
-                {leaveData?.message?.min_date && leaveData?.message?.max_date && (
+            
+            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: '#000' }}>
+  From Date
+</Text>
 
-                    <DatePicker
-                        modal
-                        open={openTo}
-                        date={todate}
-                        mode="date"
-                        locale="auto"
-                        minimumDate={new Date(leaveData.message.min_date)}
-                        maximumDate={new Date(leaveData.message.max_date)}
-                        onConfirm={(selectedDate) => {
-                            setOpenTo(false);
-                            setToDate(selectedDate);
-                            DaysCheckApi();
-                        }}
-                        onCancel={() => setOpenTo(false)}
-                    />)}
-            </View>
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Leave Days</Text>
+<View style={{
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  backgroundColor: '#fff',
+  borderRadius: 30,
+  borderColor: '#717278',
+  borderWidth: 1,
+  height: responsiveHeight(6),
+  width: responsiveWidth(85),
+  paddingHorizontal: 10,
+  marginVertical: 10,
+}}>
 
+  <Text style={{ marginLeft: 10, fontSize: 16, color: '#000' }}>
+    {`${fromdate.getDate()}-${fromdate.getMonth() + 1}-${fromdate.getFullYear()}`}
+  </Text>
+
+  <TouchableOpacity onPress={() => setOpenFrom(true)}>
+    <Icons name="calendar-alt" size={22} color="#4674ed" style={{ marginRight: 10 }} />
+  </TouchableOpacity>
+
+</View>
+            
+            {/* DatePicker for From Date - moved outside the View */}
+           <DatePicker
+  modal
+  open={openFrom}
+  date={fromdate}
+  mode="date"
+  onConfirm={(date) => {
+    setOpenFrom(false);
+    setFromDate(date);
+  }}
+  onCancel={() => setOpenFrom(false)}
+/>
+
+<DatePicker
+  modal
+  open={openTo}
+  date={todate}
+  mode="date"
+  minimumDate={fromdate}
+  onConfirm={(date) => {
+    setOpenTo(false);
+    setToDate(date);
+  }}
+  onCancel={() => setOpenTo(false)}
+/>
+            
+           <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: '#000' }}>
+  To Date
+</Text>
+
+<View style={{
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  backgroundColor: '#fff',
+  borderRadius: 30,
+  borderColor: '#717278',
+  borderWidth: 1,
+  height: responsiveHeight(6),
+  width: responsiveWidth(85),
+  paddingHorizontal: 10,
+  marginVertical: 10,
+}}>
+
+  <Text style={{ marginLeft: 10, fontSize: 16, color: '#000' }}>
+    {`${todate.getDate()}-${todate.getMonth() + 1}-${todate.getFullYear()}`}
+  </Text>
+
+  <TouchableOpacity onPress={() => setOpenTo(true)}>
+    <Icons name="calendar-alt" size={22} color="#4674ed" style={{ marginRight: 10 }} />
+  </TouchableOpacity>
+
+</View>
+            
+            {/* DatePicker for To Date - moved outside the View */}
+            <DatePicker
+                modal
+                open={openTo}
+                date={todate}
+                mode="date"
+                title="Select To Date"
+                confirmText="Confirm"
+                cancelText="Cancel"
+                minimumDate={fromdate}
+                onConfirm={(selectedDate) => {
+                    setOpenTo(false);
+                    setToDate(selectedDate);
+                }}
+                onCancel={() => {
+                    setOpenTo(false);
+                }}
+            />
+            
+            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: colors.text }}>Leave Days</Text>
             <View style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -445,58 +495,43 @@ const LeaveAppilication = () => {
             }}>
                 <TextInput
                     style={{ height: 50, color: 'black', flex: 1, fontSize: 17 }}
-                    placeholder="No of Days "
+                    placeholder="No of Days"
                     keyboardType="numeric"
                     placeholderTextColor="#003f5c"
                     value={leaveSubmitData?.message?.toString() || ''}
-                    editable={false} // Disable manual input
+                    editable={false}
                 />
                 <Ionbriefcase name="briefcase-outline" size={22} color="#4674ed" style={{ marginRight: 10 }} />
             </View>
-           <Text
-          style={{
-            marginLeft: 20,
-            fontSize: 16,
-            fontWeight: 'bold',
-          }}
-        >
-          Purpose
-        </Text>
+            
+            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: colors.text }}>Purpose</Text>
+            <View style={{
+                backgroundColor: '#fff',
+                borderRadius: 30,
+                borderColor: '#717278',
+                borderWidth: 1,
+                height: responsiveHeight(12),
+                width: responsiveWidth(85),
+                paddingHorizontal: 15,
+                paddingTop: 10,
+                marginVertical: 10,
+            }}>
+                <TextInput
+                    style={{
+                        fontSize: 16,
+                        color: 'black',
+                        flex: 1,
+                        textAlignVertical: 'top',
+                    }}
+                    placeholder="Purpose"
+                    placeholderTextColor="#717278"
+                    value={reason}
+                    onChangeText={setReason}
+                    multiline
+                />
+            </View>
 
-        {/* PURPOSE INPUT – FIXED */}
-        <View
-          style={{
-            backgroundColor: '#fff',
-            borderRadius: 30,
-            borderColor: '#717278',
-            borderWidth: 1,
-            height: responsiveHeight(12),
-            width: responsiveWidth(85),
-            paddingHorizontal: 15,
-            paddingTop: 10,
-            marginVertical: 10,
-          }}
-        >
-          <TextInput
-            style={{
-              fontSize: 16,
-              color: 'black',
-              flex: 1,
-              textAlignVertical: 'top',
-            }}
-            placeholder="Purpose"
-            placeholderTextColor="#717278"
-            value={reason}
-            onChangeText={setReason}
-            multiline
-          />
-        </View>
-         
-
-
-         
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold',color:'black' }}>Leave Address</Text>
-
+            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: colors.text }}>Leave Address</Text>
             <View style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -510,7 +545,6 @@ const LeaveAppilication = () => {
                 paddingHorizontal: 15,
                 marginVertical: 10,
             }}>
-
                 <TextInput
                     style={{ height: 50, color: 'black', flex: 1 }}
                     placeholder="Leave Address"
@@ -522,8 +556,8 @@ const LeaveAppilication = () => {
                 />
                 <IconMap name="map-marker-alt" size={22} color="#4674ed" style={{ marginRight: 10, alignSelf: 'center' }} />
             </View>
-            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold' }}>Mobile No</Text>
-
+            
+            <Text style={{ marginLeft: 20, fontSize: 16, fontWeight: 'bold', color: colors.text }}>Mobile No</Text>
             <View style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -537,7 +571,6 @@ const LeaveAppilication = () => {
                 paddingHorizontal: 15,
                 marginVertical: 10,
             }}>
-
                 <TextInput
                     style={{ height: 50, color: 'black', flex: 1 }}
                     placeholder="Contact Number"
@@ -546,46 +579,36 @@ const LeaveAppilication = () => {
                     fontSize={17}
                     value={contactNumber}
                     onChangeText={(text) => setContactNumber(text)}
+                    maxLength={10}
                 />
-
                 <Ionmobile name="mobile-alt" size={22} color="#4674ed" style={{ marginRight: 10 }} />
-
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <View style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: 'red',
-                    borderRadius: 30,
-                    borderColor: '#717278',
-                    borderWidth: 1,
-                    height: responsiveHeight(5),
-                    width: responsiveWidth(35),
-                    paddingHorizontal: 10,
-                    marginVertical: 10, 
-                    marginRight: 20
-                }}>
-                    <TouchableOpacity
-                        onPress={LeaveSubmitApi}
-                        style={{ padding: 10 }}>
-                        <Text style={{ fontSize: 18, color: 'white', textAlign: 'center' }}>Submit</Text>
-                    </TouchableOpacity>
-
-                </View>
+            
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 }}>
                 <TouchableOpacity
-                    onPress={clearFormData}  // Clear all form data
+                    onPress={LeaveSubmitApi}
                     style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: 'grey',
-                        borderRadius: 10,
-                        borderColor: '#717278',
-                        borderWidth: 1,
+                        backgroundColor: '#4674ed',
+                        borderRadius: 30,
                         height: responsiveHeight(5),
                         width: responsiveWidth(35),
-                        paddingHorizontal: 10,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginVertical: 10,
+                    }}
+                >
+                    <Text style={{ fontSize: 18, color: 'white', textAlign: 'center' }}>Submit</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                    onPress={clearFormData}
+                    style={{
+                        backgroundColor: '#717278',
+                        borderRadius: 30,
+                        height: responsiveHeight(5),
+                        width: responsiveWidth(35),
+                        justifyContent: 'center',
+                        alignItems: 'center',
                         marginVertical: 10,
                     }}
                 >
@@ -593,39 +616,35 @@ const LeaveAppilication = () => {
                 </TouchableOpacity>
             </View>
         </ScrollView>
-    )
+    ), [selectedLeave, leaveOptions, selectedLeaveType, fromdate, todate, leaveSubmitData, reason, leaveAddress, contactNumber, openFrom, openTo]);
 
-  const RenderBodyView = React.useMemo(() => (
-  <View
-    style={{
-      flex: 1,
-      backgroundColor: '#fff',
-      borderWidth: 1,
-      alignItems: 'center',
-      paddingHorizontal: 2,
-      paddingVertical: 2,
-      marginHorizontal: 2,
-      marginVertical: 2,
-      marginLeft: 10,
-      marginTop: 10,
-      borderRadius: 10,
-      borderColor: 'grey',
-      width: responsiveWidth(95),
-    }}
-  >
-    {RenderBodyMainView}
-  </View>
-), [RenderBodyMainView]);
-
+    const RenderBodyView = React.useMemo(() => (
+        <View
+            style={{
+                flex: 1,
+                backgroundColor: '#fff',
+                alignItems: 'center',
+                paddingHorizontal: 2,
+                paddingVertical: 2,
+                marginHorizontal: 2,
+                marginVertical: 2,
+                marginLeft: 10,
+                marginTop: 10,
+                borderRadius: 10,
+                borderColor: 'grey',
+                width: responsiveWidth(95),
+            }}
+        >
+            {RenderBodyMainView}
+        </View>
+    ), [RenderBodyMainView]);
 
     return (
         <ScreenComponentView
             MainHeadingChild={RenderHeaderView}
-
             MainBodyChild={RenderBodyView}
-        //   MainBottomChild={RenderBottomView}
         />
     );
 }
 
-export default LeaveAppilication
+export default LeaveAppilication;

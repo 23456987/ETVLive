@@ -19,14 +19,14 @@ import { format } from 'date-fns';
 import IconnCamera from 'react-native-vector-icons/Ionicons'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { punch_data_url } from '../../NetWorkFile/ApiLink';
-import { getApp } from '@react-native-firebase/app';
-import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+// import { getApp } from '@react-native-firebase/app';
+// import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 
 const AttendanceScreen = () => {
   const navigation = useNavigation();
   const [selectedOption, setSelectedOption] = React.useState(null);
   const route = useRoute();
-  const crashlytics = getCrashlytics(getApp());
+  // const crashlytics = getCrashlytics(getApp());
   const viewShotRef = React.useRef(null);
 
   const { Base64dataUri, capturedImage, } = route.params || {};
@@ -98,12 +98,12 @@ const AttendanceScreen = () => {
 
   // console.log('Attendancedata==>', Attendancedata?.data);
   const [dashUserId, setDashUserId] = React.useState('');
-  console.log('dashUserId:', dashUserId);
+  // console.log('dashUserId:', dashUserId);
 
   const PunchApiData = async () => {
     const DeviceuniqueId = await getDeviceId();
 
-    console.log('uniqueId:', DeviceuniqueId);
+    // console.log('uniqueId:', DeviceuniqueId);
     if (!Base64dataUri) {
       Alert.alert("Punch Failed", "Please upload image!");
       return;
@@ -122,8 +122,7 @@ const AttendanceScreen = () => {
       },
     };
 
-    console.log('punch_data requestBody:', requestBody);
-    log(crashlytics, "punch_dataApiCalling: " + punch_data_url + JSON.stringify(requestBody));
+    // console.log('punch_data requestBody:', requestBody);
 
     try {
       const response = await fetch(`${punch_data_url}`, {
@@ -135,7 +134,7 @@ const AttendanceScreen = () => {
       });
 
       const json = await response.json();
-      console.log('Punchjson:', json);
+      // console.log('Punchjson:', json);
 
       if (json && json.status.toString() === "1") {
         Alert.alert(
@@ -152,9 +151,9 @@ const AttendanceScreen = () => {
         Alert.alert("Punch Failed", json.message);
       }
     } catch (error) {
-      log(crashlytics, "punch_data Error occurred during API call");
-      recordError(crashlytics, error);
-      console.log("PunchApiData Error:", error);
+      // log(crashlytics, "punch_data Error occurred during API call");
+      // recordError(crashlytics, error);
+      // console.log("PunchApiData Error:", error);
       Alert.alert("Punch Failed", "An error occurred while Punch submitting the data.");
     }
   };
@@ -169,12 +168,12 @@ const AttendanceScreen = () => {
     const userDataString = await AsyncStorage.getItem('@userData');
     const userData = userDataString != null ? JSON.parse(userDataString) : null;
     const DashUserId = userData?.data?.userid;
-    console.log('fetchAttendanceDashUserId:', DashUserId);
+    // console.log('fetchAttendanceDashUserId:', DashUserId);
     setDashUserId(DashUserId);
   }
 
   const [location, setLocation] = React.useState(null);
-  console.log('location:', location?.address?.address);
+  // console.log('location:', location?.address?.address);
 
   const now = new Date();
   const formattedDate = format(now, "hh:mm a")
@@ -202,11 +201,20 @@ const AttendanceScreen = () => {
             backgroundColor: '#f9b93d', width: responsiveWidth(102), height: responsiveHeight(6),
           }}>
             <IconMap name="map-marker-alt" size={20} color="#fff" style={{ marginLeft: 15 }} />
-            <Text style={{ fontSize: 12, width: responsiveWidth(80), marginLeft: 14 }}>Location Coordinates found But Address not found</Text>
+            <Text
+              style={{
+                fontSize: 13,
+                width: responsiveWidth(80),
+                marginLeft: 14,
+                color: '#000',
+              }}
+            >
+              📍 Location detected (Fetching address...)
+            </Text>
           </View>
         )}
         <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: 25 }}>
-          <Text style={{ fontSize: 20 }}>Choose Your Remote Mode</Text>
+          <Text style={{ fontSize: 20, color: '#000' }}>Choose Your Remote Mode</Text>
 
           <View style={{
             marginTop: 20, width: responsiveWidth(60), height: responsiveHeight(7), justifyContent: 'space-around',
@@ -246,8 +254,8 @@ const AttendanceScreen = () => {
 
           </View>
           <View style={{ alignItems: 'center', marginTop: 20 }}>
-            <Text style={{ fontSize: 30, }}>{formattedDate}</Text>
-            <Text style={{ fontSize: 20, marginTop: 15 }}>{formattedTime}</Text>
+            <Text style={{ fontSize: 30, color: '#000', color: '#000' }}>{formattedDate}</Text>
+            <Text style={{ fontSize: 20, marginTop: 15, color: '#000' }}>{formattedTime}</Text>
           </View>
         </View>
         <View
@@ -302,7 +310,6 @@ const AttendanceScreen = () => {
   return (
     <ScreenComponentView
       MainHeadingChild={RenderHeaderView}
-
       MainBodyChild={RenderBodyView}
       MainBottomChild={RenderBottomView}
     />

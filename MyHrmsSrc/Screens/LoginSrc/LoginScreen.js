@@ -1,229 +1,184 @@
 import React from 'react';
 import {
-  Alert, View, Text, TextInput, ImageBackground, ActivityIndicator,
-  Image, TouchableOpacity, PermissionsAndroid, Platform
+  Alert,
+  View,
+  Text,
+  TextInput,
+  ImageBackground,
+  ActivityIndicator,
+  Image,
+  TouchableOpacity,
+  PermissionsAndroid,
+  Platform,
+  StyleSheet,
 } from 'react-native';
+
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import Iconn from 'react-native-vector-icons/Feather';
-import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import EntypoIcon from 'react-native-vector-icons/Entypo';
+
 import {
   responsiveHeight,
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
+
 import DeviceInfo from 'react-native-device-info';
-import { useFocusEffect } from '@react-navigation/native';
-import EntypoIcon from 'react-native-vector-icons/Entypo';
-import getCurrentLocation from '../AttendanceSrc/GetCurrentLocation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+
+import getCurrentLocation from '../AttendanceSrc/GetCurrentLocation';
 import { Login_url } from '../../NetWorkFile/ApiLink';
-import { getApp } from '@react-native-firebase/app';
-import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 import { getDeviceId } from '../../utils/deviceId';
 
 const LoginScreen = ({ navigation }) => {
   const [showLoader, setShowLoader] = React.useState(false);
   const [userName, setUserName] = React.useState('');
-  // console.log('userName:',userName);
-
   const [passWord, setPassWord] = React.useState('');
-  // console.log('passWord:',passWord);
   const [ptext, setPtext] = React.useState(true);
-
-  // console.log('deviceUniqueId:', deviceUniqueId);
   const [location, setLocation] = React.useState(null);
-  const crashlytics = getCrashlytics(getApp());
-
 
   React.useEffect(() => {
     getCurLocation();
-  }, [])
+  }, []);
+
   const getCurLocation = async () => {
     const currlocation = await getCurrentLocation();
     setLocation(currlocation);
-  }
- 
+  };
 
   const requestPermissions = async () => {
     try {
       if (Platform.OS === 'android') {
-        const cameraPermission = await PermissionsAndroid.request(
+        const camera = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.CAMERA
         );
-        const locationPermission = await PermissionsAndroid.request(
+        const location = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
         );
 
         return (
-          cameraPermission === PermissionsAndroid.RESULTS.GRANTED &&
-          locationPermission === PermissionsAndroid.RESULTS.GRANTED
+          camera === PermissionsAndroid.RESULTS.GRANTED &&
+          location === PermissionsAndroid.RESULTS.GRANTED
         );
       } else {
-        const cameraPermission = await check(PERMISSIONS.IOS.CAMERA);
-        const locationPermission = await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+        const cam = await check(PERMISSIONS.IOS.CAMERA);
+        const loc = await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
 
-        if (cameraPermission !== RESULTS.GRANTED || locationPermission !== RESULTS.GRANTED) {
-          const newCameraPermission = await request(PERMISSIONS.IOS.CAMERA);
-          const newLocationPermission = await request(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
-
-          return newCameraPermission === RESULTS.GRANTED && newLocationPermission === RESULTS.GRANTED;
+        if (cam !== RESULTS.GRANTED || loc !== RESULTS.GRANTED) {
+          const newCam = await request(PERMISSIONS.IOS.CAMERA);
+          const newLoc = await request(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+          return newCam === RESULTS.GRANTED && newLoc === RESULTS.GRANTED;
         }
         return true;
       }
-    } catch (error) {
-      //console.error("Permission Request Error:", error);
+    } catch {
       return false;
     }
   };
-  // React.useEffect(() => {
-  //   crashlytics().crash(); // This causes a native crash
-  // }, []);
-const login = async () => {
-  setShowLoader(true);
 
-  try {
-    const app_version = DeviceInfo.getVersion();
+  const login = async () => {
+    setShowLoader(true);
+    try {
+      const deviceId = await getDeviceId();
 
-    // 🔑 ALWAYS fetch device id at login time
-    const DeviceuniqueId = await getDeviceId();
+      const response = await fetch(Login_url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          params: {
+            username: userName,
+            password: passWord,
+            device_id: deviceId,
+            app_version: DeviceInfo.getVersion(),
+            geoloc: location?.address?.address,
+            longitude: location?.longitude,
+            latitude: location?.latitude,
+          },
+        }),
+      });
 
-    if (!DeviceuniqueId) {
-      Alert.alert("Error", "Unable to fetch device ID. Please try again.");
+      const json = await response.json();
+
+      if (json.status === 1) {
+        await AsyncStorage.multiSet([
+          ['@userName', userName],
+          ['@passWord', passWord],
+          ['@deviceUniqueId', deviceId],
+          ['@userData', JSON.stringify(json)],
+        ]);
+
+        Alert.alert('Success', 'Login Successfully');
+        navigation.navigate('dashboard');
+      } else {
+        Alert.alert('Login Failed', json.errorDetails);
+      }
+    } catch {
+      Alert.alert('Error', 'Something went wrong');
+    } finally {
       setShowLoader(false);
-      return;
     }
-
-    const requestBody = {
-      params: {
-        username: userName,
-        password: passWord,
-        device_id: DeviceuniqueId,
-        app_version: app_version,
-        geoloc: location?.address?.address,
-        longitude: location?.longitude,
-        latitude: location?.latitude,
-      },
-    };
-
-    console.log("Login Request Body:", JSON.stringify(requestBody, null, 2));
-
-    const response = await fetch(Login_url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-    });
-
-    const responseText = await response.text();
-
-    if (!responseText) {
-      Alert.alert("Login Failed", "Empty response from server");
-      return;
-    }
-
-    const jsonResponse = JSON.parse(responseText);
-    console.log("Login Response:", jsonResponse);
-
-    if (jsonResponse.status === 1) {
-      await AsyncStorage.multiSet([
-        ['@userName', userName],
-        ['@passWord', passWord],
-        ['@deviceUniqueId', DeviceuniqueId],
-        ['@userData', JSON.stringify(jsonResponse)],
-      ]);
-
-      Alert.alert("Success", "Login Successfully");
-      navigation.navigate("dashboard");
-    } else {
-      Alert.alert("Login Failed", jsonResponse.errorDetails || "Login failed");
-    }
-  } catch (error) {
-    //console.error("Login Error:", error);
-    Alert.alert("Error", "Something went wrong");
-  } finally {
-    setShowLoader(false);
-  }
-};
+  };
 
   return (
-    <View style={{ flex: 1, alignItems: 'center', }}>
+    <View style={styles.container}>
       <ImageBackground
         source={require('../../Assets/Splash-BG.jpg')}
-        style={{ resizeMode: 'cover', width: responsiveWidth(100), height: responsiveHeight(100) }}>
+        style={styles.bg}
+        imageStyle={{ opacity: 0.2 }} // prevent dark blending
+      >
         <Image
-          style={{ width: responsiveWidth(35), height: responsiveWidth(35), alignSelf: 'center', marginTop: 50 }}
+          style={styles.logo}
           source={require('../../Assets/etv-bharat-logo.png')}
         />
-        <Text style={{ color: '#e8384c', fontSize: 28, fontWeight: 'bold', textAlign: 'center', marginTop: 20 }}>
-          HRMS-login
-        </Text>
 
-        {/* Username Input */}
-        <View style={{
-          flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 20, marginLeft: 40,
-          borderColor: '#717278', borderWidth: 1, width: responsiveWidth(80), height: responsiveHeight(7), paddingHorizontal: 10, marginVertical: 10
-        }}>
-          <Icon name="user" size={20} color="#4674ed" style={{ marginRight: 10 }} />
+        <Text style={styles.title}>HRMS Login</Text>
+
+        {/* Username */}
+        <View style={styles.inputBox}>
+          <Icon name="user" size={18} color="#4674ed" />
           <TextInput
-            style={{ height: 50, color: 'black', fontSize: 16, }}
+            style={styles.input}
             placeholder="Enter Your Employee ID"
+            placeholderTextColor="#999"
             keyboardType="numeric"
-            placeholderTextColor="#003f5c"
             maxLength={7}
-            onChangeText={text => setUserName(text)}
+            value={userName}
+            onChangeText={setUserName}
           />
         </View>
 
-        {/* Password Input */}
-        <View style={{
-          flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 20, marginLeft: 40,
-          borderColor: '#717278', borderWidth: 1, width: responsiveWidth(80), height: responsiveHeight(7), paddingHorizontal: 10, marginVertical: 10, marginHorizontal: 32, position: 'relative',
-        }}>
-          <Iconn name="lock" size={20} color="#4674ed" style={{ marginRight: 10 }} />
+        {/* Password */}
+        <View style={styles.inputBox}>
+          <Iconn name="lock" size={18} color="#4674ed" />
           <TextInput
-            style={{ height: 50, color: 'black', fontSize: 16, }}
+            style={styles.input}
             secureTextEntry={ptext}
             placeholder="Enter Your Password"
-            placeholderTextColor="#003f5c"
-            onChangeText={text => setPassWord(text)}
+            placeholderTextColor="#999"
+            value={passWord}
+            onChangeText={setPassWord}
           />
-          <TouchableOpacity style={{ right: 20, position: 'absolute', }}
-            onPress={() => setPtext(!ptext)}>
-            {ptext === false ? (
-
-              <EntypoIcon name="eye" size={24} color="#4674ed" style={{}} />
-            ) : (
-              <EntypoIcon name="eye-with-line" size={22} color="#4674ed" style={{}} />
-            )}
+          <TouchableOpacity onPress={() => setPtext(!ptext)}>
+            <EntypoIcon
+              name={ptext ? 'eye-with-line' : 'eye'}
+              size={20}
+              color="#4674ed"
+            />
           </TouchableOpacity>
         </View>
 
-        {/* Loader */}
         {showLoader && <ActivityIndicator size="large" color="#e8384c" />}
 
-        {/* Sign In Button */}
-        <TouchableOpacity
-          style={{
-            justifyContent: "center", alignItems: 'center', backgroundColor: '#e8384c', borderRadius: 20, marginLeft: 40,
-            borderColor: '#717278', borderWidth: 1, width: responsiveWidth(80), height: responsiveHeight(7), paddingHorizontal: 10, marginVertical: 10
-          }}
-          onPress={async () => {
-
-            setShowLoader(true);
-
-            const hasPermissions = await requestPermissions();
-            if (!hasPermissions) {
-              Alert.alert("Permissions Required", "Please allow Camera and Location access to continue.");
-              setShowLoader(false);
-              return;
-            }
-
-            await login();
-          }}
-        >
-          <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold', textAlign: 'center' }}>
-           Sign in
-          </Text>
+        {/* Button */}
+        <TouchableOpacity style={styles.button} onPress={async () => {
+          const ok = await requestPermissions();
+          if (!ok) {
+            Alert.alert('Permission Required');
+            return;
+          }
+          login();
+        }}>
+          <Text style={styles.btnText}>Sign In</Text>
         </TouchableOpacity>
       </ImageBackground>
     </View>
@@ -231,3 +186,56 @@ const login = async () => {
 };
 
 export default LoginScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  bg: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  logo: {
+    width: responsiveWidth(35),
+    height: responsiveWidth(35),
+    marginTop: 50,
+  },
+  title: {
+    color: '#e8384c',
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginTop: 20,
+  },
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderColor: '#717278',
+    borderWidth: 1,
+    width: responsiveWidth(80),
+    height: responsiveHeight(7),
+    paddingHorizontal: 15,
+    marginVertical: 10,
+  },
+  input: {
+    flex: 1,              // ✅ CRITICAL FIX
+    marginLeft: 10,
+    color: '#000',        // ✅ ALWAYS BLACK
+    fontSize: 16,
+  },
+  button: {
+    backgroundColor: '#e8384c',
+    borderRadius: 20,
+    width: responsiveWidth(80),
+    height: responsiveHeight(7),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  btnText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+});

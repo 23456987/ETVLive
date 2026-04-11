@@ -37,7 +37,7 @@ const ApplicationMoreDetails = () => {
                 device_id: DeviceuniqueId,
                 appno: Applicationappno,
             };
-            console.log('params:', params);
+            // console.log('params:', params);
     
             let url = '';
             if (applicationType === 'On Duty') {
@@ -60,10 +60,10 @@ const ApplicationMoreDetails = () => {
                 });
 
                 const json = await response.json();
-                console.log(`${applicationType} response:`, json);
+                // console.log(`${applicationType} response:`, json);
                 setondutyData(json);
             } catch (error) {
-                console.log(`${applicationType} Fetch Error:`, error);
+                // console.log(`${applicationType} Fetch Error:`, error);
             }
         };
     

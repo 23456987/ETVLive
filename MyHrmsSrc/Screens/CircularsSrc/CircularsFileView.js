@@ -40,53 +40,57 @@ const CircularsWebView = () => {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* 🔴 STATUS BAR */}
+      {/* ✅ STATUS BAR FIX FOR IOS + ANDROID */}
       <StatusBar
-        backgroundColor="#e3152f"
         barStyle="light-content"
-        translucent={false}
+        translucent
+        backgroundColor="transparent"
       />
 
-      {/* 🔴 GRADIENT HEADER */}
-      <LinearGradient
-        colors={['#e3152f', '#c61b5e']}
-        start={{ x: 1, y: 0 }}
-        end={{ x: 1, y: 0.7 }}
-        style={styles.header}
-      >
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
+      {/* ✅ MAIN CONTAINER (REST OF UI) */}
+      <View style={styles.container}>
+        
+        {/* 🔴 GRADIENT HEADER */}
+        <LinearGradient
+          colors={['#e3152f', '#c61b5e']}
+          start={{ x: 1, y: 0 }}
+          end={{ x: 1, y: 0.7 }}
+          style={styles.header}
+        >
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Icon name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
 
-        <Text numberOfLines={1} style={styles.headerTitle}>
-          {Circulartitle}
-        </Text>
+          <Text numberOfLines={1} style={styles.headerTitle}>
+            {Circulartitle}
+          </Text>
 
-        <View style={{ width: 24 }} />
-      </LinearGradient>
+          <View style={{ width: 24 }} />
+        </LinearGradient>
 
-      {/* 📄 VIEWER */}
-      <View style={styles.viewerContainer}>
-        <WebView
-          source={{ uri: isPDF ? pdfUrl : Circularfilename }}
-          style={styles.webview}
-          onLoadStart={() => setLoading(true)}
-          onLoadEnd={() => setLoading(false)}
-          injectedJavaScript={injectedJS}
-          javaScriptEnabled
-          domStorageEnabled
-          scalesPageToFit
-          mixedContentMode="always"
-          showsVerticalScrollIndicator={false}
-        />
+        {/* 📄 VIEWER */}
+        <View style={styles.viewerContainer}>
+          <WebView
+            source={{ uri: isPDF ? pdfUrl : Circularfilename }}
+            style={styles.webview}
+            onLoadStart={() => setLoading(true)}
+            onLoadEnd={() => setLoading(false)}
+            injectedJavaScript={injectedJS}
+            javaScriptEnabled
+            domStorageEnabled
+            scalesPageToFit
+            mixedContentMode="always"
+            showsVerticalScrollIndicator={false}
+          />
 
-        {/* 🔄 LOADER */}
-        {loading && (
-          <View style={styles.loader}>
-            <ActivityIndicator size="large" color="#e3152f" />
-            <Text style={styles.loadingText}>Loading...</Text>
-          </View>
-        )}
+          {/* 🔄 LOADER */}
+          {loading && (
+            <View style={styles.loader}>
+              <ActivityIndicator size="large" color="#e3152f" />
+              <Text style={styles.loadingText}>Loading...</Text>
+            </View>
+          )}
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -95,8 +99,14 @@ const CircularsWebView = () => {
 export default CircularsWebView;
 
 const styles = StyleSheet.create({
-  // ✅ CLEAN LIGHT BACKGROUND
+  // 🔴 IMPORTANT: This controls STATUS BAR COLOR ON IOS
   safeArea: {
+    flex: 1,
+    backgroundColor: '#e3152f',
+  },
+
+  // ✅ MAIN CONTENT AREA
+  container: {
     flex: 1,
     backgroundColor: '#F4F6F8',
   },
@@ -118,7 +128,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
 
-  // ✅ CARD WITH OUTLINE + SPACING
   viewerContainer: {
     flex: 1,
     margin: responsiveWidth(3),

@@ -24,9 +24,7 @@ import { getDeviceId } from '../../utils/deviceId';
 
 
 const DashBoardScreen = () => {
-    //     React.useEffect(() => {
-    //     crashlytics().crash(); // This causes a native crash
-    //   }, []);
+
     const route = useRoute();
     const navigation = useNavigation();
     const [userData, setUserData] = React.useState('');
@@ -109,7 +107,7 @@ const DashBoardScreen = () => {
             setLeaveData(json)
             return json;
         } catch (error) {
-            console.log('Leavetypes_urlError:');
+            // console.log('Leavetypes_urlError:');
         }
     }
     React.useEffect(() => {
@@ -118,58 +116,58 @@ const DashBoardScreen = () => {
         }
     }, [dashUserId]);
     const app_version = DeviceInfo.getVersion();
-const RenderHeaderView = React.useMemo(
-  () => (
-    <MainHeaderComponent
-      ScreenRight={
-        <View
-          collapsable={true}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flex: 1,
-            marginLeft: 12, // ✅ slight right shift (responsive)
-          }}
-        >
-          <Text style={{ color: '#fff', fontSize: 20, fontWeight: '600' }}>
-            DashBoard
-          </Text>
+    const RenderHeaderView = React.useMemo(
+        () => (
+            <MainHeaderComponent
+                ScreenRight={
+                    <View
+                        collapsable={true}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flex: 1,
+                            marginLeft: 12, // ✅ slight right shift (responsive)
+                        }}
+                    >
+                        <Text style={{ color: '#fff', fontSize: 20, fontWeight: '600' }}>
+                            DashBoard
+                        </Text>
 
-          <Text
-            style={{
-              color: '#fff',
-              fontSize: 10,
-              marginLeft: 6,
-              marginTop: 6,
-            }}
-          >
-            {app_version}
-          </Text>
-        </View>
-      }
+                        <Text
+                            style={{
+                                color: '#fff',
+                                fontSize: 10,
+                                marginLeft: 6,
+                                marginTop: 6,
+                            }}
+                        >
+                            {app_version}
+                        </Text>
+                    </View>
+                }
 
-      ScreenLeft={
-        <View
-          collapsable={true}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            paddingRight: 12,
-          }}
-        >
-          <TouchableOpacity
-            onPress={() => navigation.navigate('profile', { userData })}
-          >
-            <Icon name="user" size={20} color="#fff" />
-          </TouchableOpacity>
-        </View>
-      }
-    />
-  ),
-  [app_version, navigation, userData]
-);
+                ScreenLeft={
+                    <View
+                        collapsable={true}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            paddingRight: 12,
+                        }}
+                    >
+                        <TouchableOpacity
+                            onPress={() => navigation.navigate('profile', { userData })}
+                        >
+                            <Icon name="user" size={20} color="#fff" />
+                        </TouchableOpacity>
+                    </View>
+                }
+            />
+        ),
+        [app_version, navigation, userData]
+    );
 
 
     const RederDashBoardData = React.useCallback(({ item, index }) => {
@@ -193,24 +191,21 @@ const RenderHeaderView = React.useMemo(
             />
         </View>
     ), [userData])
-    // const triggerCrash = () => {
-    //     crashlytics().log('Test crash triggered');
-    //     crashlytics().crash(); // Causes a native crash
-    //   };
+
     const RenderBodyBottomView = React.useMemo(() => (
         <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-around', }}>
                 <View style={{ borderWidth: 2, width: responsiveWidth(35), height: responsiveHeight(14), borderRadius: 30, borderColor: '#4674ed', justifyContent: 'center', alignSelf: 'center', }}>
                     <TouchableOpacity onPress={() => navigation.navigate('attendancedetails')} style={{ alignItems: 'center', margin: 10 }} >
                         <IconnCalender name="calendar-alt" size={30} color="#4674ed" />
-                        <Text style={{ fontSize: 18 }}>Attendance </Text>
-                        <Text style={{ fontSize: 18 }}> Details</Text>
+                        <Text style={{ fontSize: 18, color: 'black' }}>Attendance </Text>
+                        <Text style={{ fontSize: 18, color: 'black' }}> Details</Text>
                     </TouchableOpacity>
                 </View>
                 <View style={{ borderWidth: 2, width: responsiveWidth(35), height: responsiveHeight(14), borderRadius: 30, borderColor: '#4674ed', justifyContent: 'center', }}>
                     <TouchableOpacity onPress={() => { navigation.navigate('circulars') }} style={{ alignItems: 'center', margin: 10 }} >
                         <IconnCalender name="envelope-open-text" size={30} color="#4674ed" />
-                        <Text style={{ fontSize: 18, marginTop: 5 }}>Circulars </Text>
+                        <Text style={{ fontSize: 18, marginTop: 5, color: 'black' }}>Circulars </Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -219,24 +214,20 @@ const RenderHeaderView = React.useMemo(
                 <View style={{ borderWidth: 2, width: responsiveWidth(35), height: responsiveHeight(14), borderRadius: 30, borderColor: '#4674ed', justifyContent: 'center', alignSelf: 'center', marginTop: 30, }}>
                     <TouchableOpacity onPress={() => navigation.navigate('punch')} style={{ alignItems: 'center', margin: 10 }} >
                         <Iconndocument name="document-text-outline" size={35} color="#4674ed" />
-                        <Text style={{ fontSize: 18, marginTop: 5, }}>Punch </Text>
-                        <Text style={{ fontSize: 18, marginTop: 5, }}> Details</Text>
+                        <Text style={{ fontSize: 18, marginTop: 5, color: 'black' }}>Punch </Text>
+                        <Text style={{ fontSize: 18, marginTop: 5, color: 'black' }}> Details</Text>
 
                     </TouchableOpacity>
                 </View>
                 <View style={{ borderWidth: 2, width: responsiveWidth(35), height: responsiveHeight(14), borderRadius: 30, borderColor: '#4674ed', justifyContent: 'center', alignSelf: 'center', marginTop: 30, }}>
                     <TouchableOpacity onPress={() => setModalVisible(true)} style={{ alignItems: 'center', margin: 10 }} >
                         <Iconndocument name="document-text-outline" size={35} color="#4674ed" />
-                        <Text style={{ fontSize: 18, marginTop: 5, }}>Application</Text>
-                        <Text style={{ fontSize: 18, marginTop: 5, }}> Details</Text>
+                        <Text style={{ fontSize: 18, marginTop: 5, color: 'black' }}>Application</Text>
+                        <Text style={{ fontSize: 18, marginTop: 5, color: 'black' }}> Details</Text>
                     </TouchableOpacity>
                 </View>
             </View>
-            {/* <Button title="Crash App" onPress={triggerCrash} /> */}
 
-            {/* <TouchableOpacity onPress={() => navigation.navigate('Test', )}>
-                            <Text style = {{textAlign:'center'}}>TestScreen</Text>
-                        </TouchableOpacity> */}
         </View>
     ), []);
 
@@ -246,12 +237,12 @@ const RenderHeaderView = React.useMemo(
                 <View>
                     <Text style={{ fontSize: 18, color: '#4674ed', fontFamily: 'Poppins-Bold', fontWeight: 'bold', }}> Available Leaves </Text>
                 </View>
-                <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'row', width: responsiveWidth(93), height: responsiveHeight(6), borderRadius: 15, borderColor: '#4674ed', marginLeft: 15, }}>
+                <View style={{ alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row', width: responsiveWidth(93), height: responsiveHeight(6), borderRadius: 15, borderColor: '#4674ed', marginLeft: 15, }}>
 
-                    {/* <Text style={{ fontSize: 18, color: '#4674ed', marginLeft: -55, }}> AvailableLeaves: </Text> */}
-                    <Text style={{ fontSize: 18 }}>CL : {leaveData?.message?.cl} </Text>
-                    <Text style={{ fontSize: 18 }}>SL : {leaveData?.message?.Sl} </Text>
-                    <Text style={{ fontSize: 18 }}>EL : {leaveData?.message?.EL} </Text>
+                  
+                    <Text style={{ fontSize: 18, color: '#000' }}>CL : {leaveData?.message?.cl}</Text>
+                    <Text style={{ fontSize: 18, color: '#000' }}>SL : {leaveData?.message?.Sl}</Text>
+                    <Text style={{ fontSize: 18, color: '#000' }}>EL : {leaveData?.message?.EL}</Text>
                 </View>
             </View>
         </View>
@@ -345,7 +336,7 @@ const RenderHeaderView = React.useMemo(
                             <IconClose name="close-circle-outline" size={35} color="#4674ed" style={{}} />
 
                         </TouchableOpacity>
-                        <Text style={{ marginLeft: -150, fontSize: 16, fontWeight: 'bold', marginTop: 10 }}>From Date</Text>
+                        <Text style={{ marginLeft: -150, fontSize: 16, fontWeight: 'bold', color: '#000' }}>From Date</Text>
                         <View style={{
                             flexDirection: 'row',
                             alignItems: 'center',
@@ -359,7 +350,7 @@ const RenderHeaderView = React.useMemo(
                             paddingHorizontal: 10,
                             marginVertical: 10, marginTop: -0
                         }}>
-                            <Text style={{ marginLeft: 10, fontSize: 16 }}>
+                            <Text style={{ marginLeft: 10, fontSize: 16, color: '#000' }}>
                                 {fromdate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
                             </Text>
                             <TouchableOpacity onPress={() => setOpenFrom(true)}>
@@ -378,7 +369,7 @@ const RenderHeaderView = React.useMemo(
                                 onCancel={() => setOpenFrom(false)}
                             />
                         </View>
-                        <Text style={{ marginLeft: -170, fontSize: 16, fontWeight: 'bold' }}>To Date</Text>
+                        <Text style={{ marginLeft: -170, fontSize: 16, fontWeight: 'bold', color: '#000' }}>To Date</Text>
                         <View style={{
                             flexDirection: 'row',
                             alignItems: 'center',
@@ -392,7 +383,7 @@ const RenderHeaderView = React.useMemo(
                             paddingHorizontal: 10,
                             marginVertical: 10, marginTop: -0
                         }}>
-                            <Text style={{ marginLeft: 10, fontSize: 16 }}>
+                            <Text style={{ marginLeft: 10, fontSize: 16, color: '#000' }}>
                                 {todate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
                             </Text>
                             <TouchableOpacity onPress={() => setOpenTo(true)}>
@@ -438,6 +429,11 @@ const RenderHeaderView = React.useMemo(
                                 onChange={item => {
                                     setApplicationType(item.value);
                                 }}
+
+                                // ✅ ADD THESE (IMPORTANT)
+                                placeholderStyle={{ color: '#000' }}
+                                selectedTextStyle={{ color: '#000' }}
+                                itemTextStyle={{ color: '#000' }}
                             />
                         </View>
                         <TouchableOpacity style={{ alignItems: 'center', borderColor: '#717278', borderWidth: 1, height: responsiveHeight(6), width: responsiveWidth(35), borderRadius: 10, backgroundColor: '#e3152f' }}
@@ -446,14 +442,11 @@ const RenderHeaderView = React.useMemo(
                                     Alert.alert('Invalid selection', 'Please fill all the fields');
                                     return;
                                 }
-                                console.log('applicationType:', applicationType);
+                              
                                 if (applicationType) {
-                                    // navigation.navigate('ondutydetails', { fromdate: fromdate, todate: todate,applicationType:applicationType });
                                     navigation.navigate('applicationdetail', { fromdate: fromdate, todate: todate, applicationType: applicationType });
                                 }
-                                // else if (applicationType === 'OnLeave') {
-                                //     navigation.navigate('onleavedetails', { fromdate: fromdate, todate: todate });
-                                // } 
+
                                 else {
                                     console.log('Invalid selection');
 
@@ -462,7 +455,7 @@ const RenderHeaderView = React.useMemo(
                                 }
                             }}
                         >
-                            <Text style={{ color: '#FFF', padding: 10, fontSize: 18 }}>Submit</Text>
+                            <Text style={{ color: '#fff', padding: 10, fontSize: 18 }}>Submit</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -472,4 +465,4 @@ const RenderHeaderView = React.useMemo(
     );
 }
 
-export default DashBoardScreen
+export default DashBoardScreen;

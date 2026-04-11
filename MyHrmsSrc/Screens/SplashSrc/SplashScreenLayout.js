@@ -1,24 +1,37 @@
 import { View, Text, ImageBackground, StyleSheet, Image } from 'react-native';
 import React from 'react';
 import DeviceInfo from 'react-native-device-info';
-
+import {
+  responsiveHeight,
+  responsiveWidth,
+} from 'react-native-responsive-dimensions';
 
 const SplashScreenLayout = () => {
   const app_version = DeviceInfo.getVersion();
-// console.log('app_versionapp_version',app_version);
 
   return (
-    <ImageBackground 
-      source={require('../../Assets/Splash-BG.jpg')} 
+    <ImageBackground
+      source={require('../../Assets/Splash-BG.jpg')}
       style={styles.backgroundImage}
     >
       <View style={styles.overlay}>
-        <Image 
-          style={styles.logo} 
-          source={require('../../Assets/etv-bharat-logo.png')}
-        />
-        <Text style={styles.text}>HRMS</Text>
-              <Text style={styles.version}>App Version: {app_version}</Text>
+
+        {/* CENTER CONTENT */}
+        <View style={styles.centerContainer}>
+          <Image
+            style={styles.logo}
+            source={require('../../Assets/etv-bharat-logo.png')}
+          />
+
+          <Text style={styles.text}>HRMS</Text>
+        </View>
+
+        {/* VERSION (BOTTOM SAFE) */}
+        <View style={styles.bottomContainer}>
+          <Text style={styles.version}>
+            App version: {app_version}
+          </Text>
+        </View>
 
       </View>
     </ImageBackground>
@@ -28,33 +41,39 @@ const SplashScreenLayout = () => {
 const styles = StyleSheet.create({
   backgroundImage: {
     flex: 1,
-    resizeMode: 'cover',
   },
+
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    flex: 1,
+    justifyContent: 'space-between', // 👈 key for layout
+    alignItems: 'center',
+  },
+
+  centerContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0)',
   },
+
   logo: {
-    width: 220,
-    height: 220,
-    marginBottom: 15,
-    transform: [{ translateY: -80 }],
+    width: responsiveWidth(50),
+    height: responsiveWidth(50),
+    marginBottom: responsiveHeight(2),
   },
+
   text: {
     color: 'red',
-    fontSize: 40,
+    fontSize: responsiveWidth(10),
     fontWeight: 'bold',
     textAlign: 'center',
-    marginTop:-80
   },
 
+  bottomContainer: {
+    marginBottom: responsiveHeight(5),
+  },
 
   version: {
-     position: 'absolute',
-    bottom: 30, 
-    fontSize: 14,
+    fontSize: responsiveWidth(3.5),
     color: 'red',
     textAlign: 'center',
   },

@@ -4,21 +4,25 @@ buildscript {
         minSdkVersion = 24
         compileSdkVersion = 36
         targetSdkVersion = 36
-        ndkVersion = "26.1.10909125"
+        ndkVersion = "28.0.12433566"
         kotlinVersion = "1.9.24"
     }
     repositories {
         google()
         mavenCentral()
     }
-    dependencies {
-        // classpath("com.android.tools.build:gradle")
-        classpath("com.android.tools.build:gradle:8.5.1")
-        classpath("com.facebook.react:react-native-gradle-plugin")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
-        classpath 'com.google.gms:google-services:4.4.2'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.8'
-    }
+ dependencies {
+    classpath("com.android.tools.build:gradle:8.5.1")
+
+    // ✅ FIX: add version properly
+    classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+
+    // ✅ correct for RN 0.77
+    classpath("com.facebook.react:react-native-gradle-plugin")
+
+    classpath("com.google.gms:google-services:4.4.2")
+    classpath("com.google.firebase:firebase-crashlytics-gradle:2.9.8")
+}
 }
 
 apply plugin: "com.facebook.react.rootproject"

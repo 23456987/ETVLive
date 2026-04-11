@@ -4,13 +4,13 @@ import SplashScreenLayout from './SplashScreenLayout';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import getCurrentLocation from '../AttendanceSrc/GetCurrentLocation';
 import { Login_url } from '../../NetWorkFile/ApiLink';
-import { getApp } from '@react-native-firebase/app';
-import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+// import { getApp } from '@react-native-firebase/app';
+// import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 import DeviceInfo from 'react-native-device-info';
 import { getDeviceId } from '../../utils/deviceId';
 
 const SplashScreen = ({ navigation }) => {
-  const crashlytics = getCrashlytics(getApp());
+  // const crashlytics = getCrashlytics(getApp());
 
   const login = async () => {
     try {
@@ -36,7 +36,7 @@ const SplashScreen = ({ navigation }) => {
       try {
         currLocation = await getCurrentLocation();
       } catch (locErr) {
-        log(crashlytics, 'Location fetch failed in Splash');
+        //log(crashlytics, 'Location fetch failed in Splash');
       }
 
       const requestBody = {
@@ -51,7 +51,7 @@ const SplashScreen = ({ navigation }) => {
         },
       };
 
-      log(crashlytics, 'SplashLoginRequest: ' + JSON.stringify(requestBody));
+      //log(crashlytics, 'SplashLoginRequest: ' + JSON.stringify(requestBody));
 
       const response = await fetch(Login_url, {
         method: 'POST',
@@ -76,8 +76,9 @@ const SplashScreen = ({ navigation }) => {
         navigation.replace('login');
       }
     } catch (error) {
-      log(crashlytics, 'Splash login failed');
-      recordError(crashlytics, error);
+      console.warn('Splash Login Error:', error);
+     // log(crashlytics, 'Splash login failed');
+      //recordError(crashlytics, error);
 
       Alert.alert(
         'Login Error',

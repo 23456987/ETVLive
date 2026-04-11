@@ -5,7 +5,6 @@ import { responsiveHeight, responsiveWidth } from 'react-native-responsive-dimen
 
 const DashBoardView = ({DashUserId,DashEmpName,Dashdesignation,Dashdepartment,Dashunit,DashFilepath}) => {
     
-    console.log('DashFilepath:',DashFilepath);
     
   return (
    <View style={{ flex: 1, marginTop: 30, }}>
@@ -19,13 +18,11 @@ const DashBoardView = ({DashUserId,DashEmpName,Dashdesignation,Dashdepartment,Da
             </View>
             <View style={{ marginLeft: 10 }}>
                 <Text style={{ fontSize: 18, fontWeight: 'bold', width: responsiveWidth(60), color: '#ffcc00',fontFamily: 'Poppins-Bold',marginTop:10 }}>{DashEmpName} ({DashUserId})</Text>
-                {/* <Text style={{ fontSize: 17, marginTop: 10, }}>Employee Code: {DashUserId}</Text> */}
-                  <Text style={{ fontSize: 17, marginTop: 10, }}>{Dashdesignation}</Text>
+                  <Text style={{ fontSize: 17, marginTop: 10,color: '#000' }}>{Dashdesignation}</Text>
 
             </View>
         </View>
-        {/* <Text style={{ fontSize: 17, marginTop: 10, }}>Designation : {Dashdesignation}</Text> */}
-        {/* <Text style={{ fontSize: 17, marginTop: 10,}}>Department: {Dashdepartment}/{Dashunit}</Text> */}
+      
     </View>
 </View>
 

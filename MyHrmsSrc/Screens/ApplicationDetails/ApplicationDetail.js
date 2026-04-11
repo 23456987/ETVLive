@@ -3,21 +3,21 @@ import { View, Text, TouchableOpacity, FlatList, Modal } from 'react-native'
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
-import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import IonArrow from 'react-native-vector-icons/Ionicons';
 import DeviceInfo from 'react-native-device-info';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ApplicationDetailView from './ApplicationDetailView';
 import { Onduty_data_url, Onleave_details_url, Ontourdata_url } from '../../NetWorkFile/ApiLink';
-import { getApp } from '@react-native-firebase/app';
-import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
+// import { getApp } from '@react-native-firebase/app';
+// import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 import { getDeviceId } from '../../utils/deviceId';
 
 const ApplicationDetail = () => {
     const navigation = useNavigation();
     const route = useRoute();
     const { fromdate, todate, applicationType } = route.params;
-    const crashlytics = getCrashlytics(getApp());
+    // const crashlytics = getCrashlytics(getApp());
     const [ondutyData, setondutyData] = React.useState('');
     // console.log('ondutyData:', ondutyData);
 
@@ -38,7 +38,7 @@ const ApplicationDetail = () => {
             if (!dashUserId || !applicationType) return;
 
             try {
-               const DeviceuniqueId = await getDeviceId();
+                const DeviceuniqueId = await getDeviceId();
 
                 const requestBody = {
                     params: {
@@ -48,20 +48,20 @@ const ApplicationDetail = () => {
                         todate: todate.toISOString().split('T')[0],
                     },
                 };
-                console.log('requestBody Params:', requestBody);
+                // console.log('requestBody Params:', requestBody);
 
                 let url = '';
                 switch (applicationType) {
                     case 'On Duty':
-                        console.log('OnDuty ====>', Onduty_data_url);
+                        // console.log('OnDuty ====>', Onduty_data_url);
                         url = Onduty_data_url;
                         break;
                     case 'Leave':
-                        console.log('OnLeave ====>');
+                        // console.log('OnLeave ====>');
                         url = Onleave_details_url;
                         break;
                     case 'On Tour':
-                        console.log('OnTour ====>');
+                        // console.log('OnTour ====>');
                         url = Ontourdata_url;
                         break;
                     default:
@@ -77,25 +77,24 @@ const ApplicationDetail = () => {
                     },
                     body: JSON.stringify(requestBody),
                 });
-                console.log('response:', response);
+                // console.log('response:', response);
 
 
                 const responseText = await response.text();
 
                 try {
                     const json = JSON.parse(responseText);
-                    console.log(`${applicationType} response:`, json);
+                    // console.log(`${applicationType} response:`, json);
                     setondutyData(json);
                 } catch (parseError) {
-                    log(crashlytics(), `${applicationType} Response parse error`);
-                    recordError(crashlytics(), parseError);
+                   
                     console.error(`${applicationType} Parse Error:`, responseText);
                     Alert.alert("Error", "Invalid server response.");
                 }
             } catch (error) {
-                log(crashlytics(), `${applicationType} Fetch Error`);
-                recordError(crashlytics(), error);
-                console.log(`${applicationType} Fetch Error:`, error);
+                // log(crashlytics(), `${applicationType} Fetch Error`);
+                // recordError(crashlytics(), error);
+                // console.log(`${applicationType} Fetch Error:`, error);
                 Alert.alert("Error", "Something went wrong. Please try again.");
             }
         };
@@ -140,7 +139,7 @@ const ApplicationDetail = () => {
     );
 
     const RenderApplicationData = React.useCallback(({ item, index }) => {
-        console.log('item?.no_of_days:', item?.no_of_days);
+        // console.log('item?.no_of_days:', item?.no_of_days);
 
         return (
             <ApplicationDetailView
