@@ -63,6 +63,7 @@ const ApplicationMoreDetails = () => {
                 // console.log(`${applicationType} response:`, json);
                 setondutyData(json);
             } catch (error) {
+                console.warn(`${applicationType} Fetch Error:`, error);
                 // console.log(`${applicationType} Fetch Error:`, error);
             }
         };
