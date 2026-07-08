@@ -26,7 +26,7 @@ const CircularsScreen = () => {
     // HEADER (NO useMemo ❌)
     const RenderHeaderView = (
         <MainHeaderComponent
-            ScreenRight={
+            ScreenRight={                    
                 <TouchableOpacity
                     onPress={() => {
                         if (navigation.canGoBack()) {

@@ -7,6 +7,7 @@ import {
   Alert,
   PermissionsAndroid,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { Camera } from 'react-native-camera-kit';
 import {
@@ -21,91 +22,178 @@ import crashlytics from '@react-native-firebase/crashlytics';
 
 function CameraScreen() {
   const cameraRef = useRef(null);
-  const [cameraType, setCameraType] = useState('front');
+
+  // STATES
+  // =========================
+  const [cameraType, setCameraType] = useState('back');
   const [isCapturing, setIsCapturing] = useState(false);
+  const [hasPermission, setHasPermission] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [loadingCamera, setLoadingCamera] = useState(true);
 
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
 
   const { DashUserId } = route.params || {};
+
   const BUTTON_BOTTOM_OFFSET = insets.bottom + 40;
 
-  /* ---------------- PERMISSION ---------------- */
+  // =========================
+  // CAMERA PERMISSION
+  // =========================
   useEffect(() => {
-    const requestPermission = async () => {
-      try {
-        if (Platform.OS === 'android') {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.CAMERA
-          );
-
-          if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-            Alert.alert('Permission required', 'Camera permission is needed');
-          }
-        }
-        // iOS handled via Info.plist
-      } catch (error) {
-        crashlytics().recordError(error);
-      }
-    };
-
     requestPermission();
   }, []);
 
-  /* ---------------- SWITCH CAMERA ---------------- */
-  const switchCamera = () => {
-    setCameraType(prev => (prev === 'front' ? 'back' : 'front'));
+  const requestPermission = async () => {
+    try {
+
+      if (Platform.OS === 'android') {
+
+        const result = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CAMERA
+        );
+
+        if (result === PermissionsAndroid.RESULTS.GRANTED) {
+
+          setHasPermission(true);
+
+          // Delay camera initialization
+          setTimeout(() => {
+            setCameraReady(true);
+            setLoadingCamera(false);
+          }, 1500);
+
+        } else {
+
+          Alert.alert(
+            'Permission Required',
+            'Camera permission is needed'
+          );
+
+          navigation.goBack();
+        }
+
+      } else {
+
+        setHasPermission(true);
+
+        setTimeout(() => {
+          setCameraReady(true);
+          setLoadingCamera(false);
+        }, 1500);
+      }
+
+    } catch (error) {
+
+      crashlytics().recordError(error);
+
+      Alert.alert(
+        'Error',
+        'Failed to initialize camera'
+      );
+    }
   };
 
-  /* ---------------- BACK ---------------- */
-  const goBack = () => navigation.goBack();
+  // =========================
+  // SWITCH CAMERA
+  // =========================
+  const switchCamera = () => {
 
-  /* ---------------- TAKE PHOTO ---------------- */
+    if (isCapturing || loadingCamera) return;
+
+    setLoadingCamera(true);
+    setCameraReady(false);
+
+    setTimeout(() => {
+
+      setCameraType(prev =>
+        prev === 'front' ? 'back' : 'front'
+      );
+
+      setCameraReady(true);
+      setLoadingCamera(false);
+
+    }, 1000);
+  };
+
+  // =========================
+  // BACK
+  // =========================
+  const goBack = () => {
+    navigation.goBack();
+  };
+
+  // =========================
+  // TAKE PHOTO
+  // =========================
   const takePhoto = async () => {
-    if (!cameraRef.current || isCapturing) return;
 
-    setIsCapturing(true);
+    if (!cameraRef.current) return;
+
+    if (isCapturing) return;
 
     try {
-      crashlytics().log('Capture started');
+
+      setIsCapturing(true);
+
+      crashlytics().log('Photo capture started');
 
       const image = await cameraRef.current.capture();
 
       let photoUri = '';
 
-      if (typeof image === 'string') photoUri = image;
-      else if (image?.uri) photoUri = image.uri;
-      else if (image?.path) photoUri = image.path;
+      if (typeof image === 'string') {
+        photoUri = image;
+      } else if (image?.uri) {
+        photoUri = image.uri;
+      } else if (image?.path) {
+        photoUri = image.path;
+      }
 
       if (!photoUri) {
-        throw new Error('Image capture failed');
+        throw new Error('Failed to capture image');
       }
 
       if (!photoUri.startsWith('file://')) {
         photoUri = `file://${photoUri}`;
       }
 
-      /* -------- Resize -------- */
-      const resizedImage = await ImageResizer.createResizedImage(
-        photoUri,
-        800,
-        800,
-        'JPEG',
-        50
+      // =========================
+      // RESIZE IMAGE
+      // =========================
+      const resizedImage =
+        await ImageResizer.createResizedImage(
+          photoUri,
+          800,
+          800,
+          'JPEG',
+          50
+        );
+
+      // =========================
+      // BASE64
+      // =========================
+      const base64 = await RNFS.readFile(
+        resizedImage.uri,
+        'base64'
       );
 
-      /* -------- Convert to Base64 -------- */
-      const base64 = await RNFS.readFile(resizedImage.uri, 'base64');
+      // =========================
+      // CLEANUP
+      // =========================
+      await RNFS.unlink(resizedImage.uri)
+        .catch(() => { });
 
-      /* -------- Cleanup -------- */
-      await RNFS.unlink(resizedImage.uri).catch(() => {});
+      const dataUri =
+        `data:image/jpeg;base64,${base64}`;
 
-      const dataUri = `data:image/jpeg;base64,${base64}`;
+      crashlytics().log('Photo capture success');
 
-      crashlytics().log('Capture success');
-
-      /* -------- Navigate -------- */
+      // =========================
+      // NAVIGATE
+      // =========================
       navigation.navigate('attendance', {
         Base64dataUri: dataUri,
         capturedImage: photoUri,
@@ -113,72 +201,142 @@ function CameraScreen() {
       });
 
     } catch (error) {
+
+      console.log('CAMERA ERROR:', error);
+
       crashlytics().recordError(error);
 
       Alert.alert(
-        'Error',
+        'Camera Error',
         error?.message || 'Failed to capture image'
       );
+
     } finally {
+
       setIsCapturing(false);
     }
   };
 
-  /* ---------------- UI ---------------- */
+  // =========================
+  // UI
+  // =========================
   return (
     <View style={styles.container}>
-      <Camera
-        ref={cameraRef}
-        style={styles.camera}
-        cameraType={cameraType}
-        flashMode="off"
-        captureMode="photo"
-      />
 
-      {/* BACK */}
+      {/* CAMERA */}
+      {hasPermission && cameraReady ? (
+
+        <Camera
+          ref={cameraRef}
+          style={styles.camera}
+          cameraType={cameraType}
+          flashMode="off"
+          captureMode="photo"
+        />
+
+      ) : (
+
+        <View style={styles.loaderContainer}>
+
+          <ActivityIndicator
+            size="large"
+            color="#ffffff"
+          />
+
+          <Text style={styles.loadingText}>
+            Initializing Camera...
+          </Text>
+
+        </View>
+      )}
+
+      {/* BACK BUTTON */}
       <TouchableOpacity
         onPress={goBack}
-        style={[styles.backBtn, { top: insets.top + 10 }]}
+        style={[
+          styles.backBtn,
+          { top: insets.top + 10 }
+        ]}
       >
-        <Ionicons name="arrow-back" size={24} color="#fff" />
+        <Ionicons
+          name="arrow-back"
+          size={24}
+          color="#fff"
+        />
       </TouchableOpacity>
 
-      {/* CAPTURE */}
+      {/* CAPTURE BUTTON */}
       <TouchableOpacity
-        style={[styles.captureBtn, { bottom: BUTTON_BOTTOM_OFFSET }]}
+        style={[
+          styles.captureBtn,
+          { bottom: BUTTON_BOTTOM_OFFSET }
+        ]}
         onPress={takePhoto}
-        disabled={isCapturing}
+        disabled={isCapturing || loadingCamera}
       >
-        <Text style={styles.text}>
-          {isCapturing ? 'Processing...' : 'Take Photo'}
+        <Text style={styles.btnText}>
+          {isCapturing
+            ? 'Processing...'
+            : 'Take Photo'}
         </Text>
       </TouchableOpacity>
 
-      {/* SWITCH */}
+      {/* SWITCH CAMERA */}
       <TouchableOpacity
         onPress={switchCamera}
-        style={[styles.switchBtn, { bottom: BUTTON_BOTTOM_OFFSET }]}
+        disabled={loadingCamera}
+        style={[
+          styles.switchBtn,
+          { bottom: BUTTON_BOTTOM_OFFSET }
+        ]}
       >
-        <Ionicons name="camera-reverse-outline" size={28} color="#fff" />
+        <Ionicons
+          name="camera-reverse-outline"
+          size={28}
+          color="#fff"
+        />
       </TouchableOpacity>
+
     </View>
   );
 }
 
 export default CameraScreen;
 
-/* ---------------- STYLES ---------------- */
+// =========================
+// STYLES
+// =========================
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  camera: { flex: 1 },
+
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+
+  camera: {
+    flex: 1,
+  },
+
+  loaderContainer: {
+    flex: 1,
+    backgroundColor: '#000',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  loadingText: {
+    color: '#fff',
+    marginTop: 15,
+    fontSize: 16,
+  },
 
   backBtn: {
     position: 'absolute',
     left: 15,
     backgroundColor: 'rgba(0,0,0,0.5)',
     padding: 10,
-    borderRadius: 25,
+    borderRadius: 30,
   },
 
   captureBtn: {
@@ -195,10 +353,10 @@ const styles = StyleSheet.create({
     right: 20,
     backgroundColor: '#007AFF',
     padding: 12,
-    borderRadius: 25,
+    borderRadius: 30,
   },
 
-  text: {
+  btnText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
@@ -206,7 +364,7 @@ const styles = StyleSheet.create({
 });
 
 
-
+////////////////////////////// Camera Vision //////////////////////////////////////////////
 
 // import React, { useRef, useState, useEffect } from 'react';
 // import {

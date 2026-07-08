@@ -26,23 +26,9 @@ const AttendanceScreen = () => {
   const navigation = useNavigation();
   const [selectedOption, setSelectedOption] = React.useState(null);
   const route = useRoute();
-  // const crashlytics = getCrashlytics(getApp());
-  const viewShotRef = React.useRef(null);
-
   const { Base64dataUri, capturedImage, } = route.params || {};
-
-  const backAction = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    } else {
-      navigation.dispatch(
-        StackActions.replace(
-          'dashboard'
-        )
-      );
-    }
-  };
   const app_version = DeviceInfo.getVersion();
+
   const RenderHeaderView = React.useMemo(
     () => (
       <MainHeaderComponent

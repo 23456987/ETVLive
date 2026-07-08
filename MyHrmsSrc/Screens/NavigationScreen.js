@@ -29,38 +29,6 @@ const { DevSettingsModule } = NativeModules;
 
 const NavigationScreen = () => {
 
-  //  React.useEffect(() => {
-  //   const checkDevSettings = async () => {
-  //     try {
-  //       const devOptionsEnabled = await DevSettingsModule.isDeveloperOptionsEnabled();
-  //       const usbDebuggingEnabled = await DevSettingsModule.isUsbDebuggingEnabled();
-
-  //       console.log('Dev Options Enabled:', devOptionsEnabled);
-  //       console.log('USB Debugging Enabled:', usbDebuggingEnabled);
-
-  //       if (devOptionsEnabled || usbDebuggingEnabled) {
-  //         Alert.alert(
-  //           "Security Alert",
-  //           "You Have Enabled Developer Option/USB debugging on your phone. Please disable both.",
-  //           [
-  //             {
-  //               text: "Ok",
-  //               onPress: () => {
-  //                 BackHandler.exitApp(); // Exit app
-  //               }
-  //             }
-  //           ],
-  //           { cancelable: false }
-  //         );
-  //       }
-  //     } catch (error) {
-  //       console.warn("Error checking developer settings:", error);
-  //     }
-  //   };
-
-  //   checkDevSettings();
-  // }, []);
-
   return (
     <ScreenComponentView
       MainBodyChild={

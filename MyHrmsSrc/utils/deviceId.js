@@ -17,24 +17,24 @@ export const getDeviceId = async () => {
     // iOS: Keychain-based, survives reinstalls
     if (Platform.OS === 'ios') {
       const credentials = await Keychain.getGenericPassword(KEYCHAIN_CONFIG);
-      
+
       if (credentials?.password) {
         return credentials.password; // ← SAME ID!
       }
 
       const newId = await DeviceInfo.getUniqueId();
-      
+
       await Keychain.setGenericPassword(
         'DEVICE_ID',
         newId,
         KEYCHAIN_CONFIG
       );
-      
+
       return newId;
     }
 
     return await DeviceInfo.getUniqueId();
-    
+
   } catch (error) {
     console.error('Device ID Error:', error);
     // Return consistent fallback based on device info
@@ -60,7 +60,7 @@ export const getDeviceId = async () => {
 //     }
 
 //     // 🍎 iOS: try Keychain first
-//     const keychainData = await Keychain.getGenericPassword();    
+//     const keychainData = await Keychain.getGenericPassword();
 //     if (keychainData) {
 //       return keychainData.password;
 //     }

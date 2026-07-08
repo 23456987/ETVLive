@@ -124,7 +124,6 @@ const LoginScreen = ({ navigation }) => {
       <ImageBackground
         source={require('../../Assets/Splash-BG.jpg')}
         style={styles.bg}
-        imageStyle={{ opacity: 0.2 }} // prevent dark blending
       >
         <Image
           style={styles.logo}

@@ -18,8 +18,8 @@ const MainHeaderComponent = ({ ScreenRight, ScreenLeft }) => {
       {/* Status bar */}
       <StatusBar
         barStyle="light-content"
-        backgroundColor="#e3152f"
-        translucent={false}
+      // backgroundColor="#e3152f"         
+      // translucent={false}
       />
 
       {/* Header */}
@@ -29,27 +29,27 @@ const MainHeaderComponent = ({ ScreenRight, ScreenLeft }) => {
         end={{ x: 1, y: 0.7 }}
         style={{
           width: responsiveWidth(100),
-          paddingTop: STATUS_BAR_HEIGHT,   // 🔑 reserves space
+          paddingTop: STATUS_BAR_HEIGHT,
           height: STATUS_BAR_HEIGHT + HEADER_CONTENT_HEIGHT,
         }}
       ><View
-  style={{
-    height: HEADER_CONTENT_HEIGHT,
-    paddingHorizontal: responsiveWidth(4),
-    flexDirection: 'row',
-    alignItems: 'center',
-  }}
->
-  {/* LEFT: Dashboard */}
-  <View style={{ flex: 1, alignItems: 'flex-start' }}>
-    {ScreenRight}
-  </View>
+        style={{
+          height: HEADER_CONTENT_HEIGHT,
+          paddingHorizontal: responsiveWidth(4),
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+          {/* LEFT: Dashboard */}
+          <View style={{ flex: 1, alignItems: 'flex-start' }}>
+            {ScreenRight}
+          </View>
 
-  {/* RIGHT: Icons / Profile */}
-  <View style={{ alignItems: 'flex-end' }}>
-    {ScreenLeft}
-  </View>
-</View>
+          {/* RIGHT: Icons / Profile */}
+          <View style={{ alignItems: 'flex-end' }}>
+            {ScreenLeft}
+          </View>
+        </View>
 
       </LinearGradient>
     </>

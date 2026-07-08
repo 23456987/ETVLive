@@ -28,7 +28,7 @@ const CircularsWebView = () => {
   const isPDF = Circularfilename?.toLowerCase().endsWith('.pdf');
 
   const pdfUrl = `https://drive.google.com/viewerng/viewer?embedded=true&url=${encodeURIComponent(
-    Circularfilename
+    Circularfilename 
   )}`;
 
   const injectedJS = `
@@ -43,8 +43,8 @@ const CircularsWebView = () => {
       {/* ✅ STATUS BAR FIX FOR IOS + ANDROID */}
       <StatusBar
         barStyle="light-content"
-        translucent
-        backgroundColor="transparent"
+        // translucent
+        // backgroundColor="transparent"
       />
 
       {/* ✅ MAIN CONTAINER (REST OF UI) */}

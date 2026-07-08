@@ -3,7 +3,6 @@ import React from 'react';
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
-import { responsiveWidth } from 'react-native-responsive-dimensions';
 import IonArrow from 'react-native-vector-icons/Ionicons';
 import { getDeviceId } from '../../utils/deviceId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -52,7 +51,7 @@ const ApplicationMoreDetails = () => {
     
             try {
                 const response = await fetch(url, {
-                    method: 'POST',
+                      method: 'POST',
                     headers: {
                         "Content-Type": "application/json",
                     },
