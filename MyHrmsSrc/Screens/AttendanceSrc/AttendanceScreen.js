@@ -1,5 +1,5 @@
 
-import { View, Text, TouchableOpacity, Image, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Alert, ActivityIndicator } from 'react-native';
 import React from 'react';
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
@@ -183,19 +183,20 @@ const AttendanceScreen = () => {
           </View>
         ) : (
           <View collapsable={true} style={{
-            flexDirection: 'row', alignItems: 'center', marginHorizontal: 2, paddingHorizontal: 2, paddingVertical: 2,
-            backgroundColor: '#f9b93d', width: responsiveWidth(102), height: responsiveHeight(6),
+            flexDirection: 'row', alignItems: 'center', marginHorizontal: 2, paddingHorizontal: 15, paddingVertical: 2,
+            backgroundColor: '#4674ed', width: responsiveWidth(102), height: responsiveHeight(6),
           }}>
-            <IconMap name="map-marker-alt" size={20} color="#fff" style={{ marginLeft: 15 }} />
+            <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 10 }} />
+            <IconMap name="map-marker-alt" size={18} color="#fff" style={{ marginRight: 10 }} />
             <Text
               style={{
                 fontSize: 13,
-                width: responsiveWidth(80),
-                marginLeft: 14,
-                color: '#000',
+                width: responsiveWidth(75),
+                color: '#ffffff',
+                fontWeight: '600',
               }}
             >
-              📍 Location detected (Fetching address...)
+              Fetching your live GPS location... Please wait
             </Text>
           </View>
         )}

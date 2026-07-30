@@ -40,7 +40,6 @@ const LoginScreen = ({ navigation }) => {
   React.useEffect(() => {
     getCurLocation();
   }, []);
-
   const getCurLocation = async () => {
     const currlocation = await getCurrentLocation();
     setLocation(currlocation);
@@ -78,28 +77,74 @@ const LoginScreen = ({ navigation }) => {
 
   const login = async () => {
     setShowLoader(true);
+
     try {
+      // If location is not available, fetch it again
+      let currentLocation = location;
+
+      if (!currentLocation) {
+        console.log("Location not available. Fetching again...");
+        currentLocation = await getCurrentLocation();
+        setLocation(currentLocation);
+      }
+
+      if (!currentLocation) {
+        Alert.alert(
+          "Location Error",
+          "Unable to fetch your current location. Please enable GPS and try again."
+        );
+        setShowLoader(false);
+        return;
+      }
+
       const deviceId = await getDeviceId();
 
+      const requestBody = {
+        params: {
+          username: userName,
+          password: passWord,
+          device_id: deviceId,
+          app_version: DeviceInfo.getVersion(),
+          geoloc: currentLocation?.address?.address,
+          longitude: currentLocation?.longitude,
+          latitude: currentLocation?.latitude,
+        },
+      };
+
+      console.log("========== LOCATION ==========");
+      console.log(JSON.stringify(currentLocation, null, 2));
+
+      console.log("========== LOGIN REQUEST ==========");
+      console.log(JSON.stringify(requestBody, null, 2));
+
       const response = await fetch(Login_url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          params: {
-            username: userName,
-            password: passWord,
-            device_id: deviceId,
-            app_version: DeviceInfo.getVersion(),
-            geoloc: location?.address?.address,
-            longitude: location?.longitude,
-            latitude: location?.latitude,
-          },
-        }),
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
       });
 
-      const json = await response.json();
+      console.log("Status Code:", response.status);
 
-      if (json.status === 1) {
+      const text = await response.text();
+
+      console.log("========== RAW RESPONSE ==========");
+      console.log(text);
+
+      let json = {};
+
+      try {
+        json = JSON.parse(text);
+      } catch (e) {
+        Alert.alert("Server Error", "Invalid JSON received.");
+        return;
+      }
+
+      console.log("========== JSON RESPONSE ==========");
+      console.log(json);
+
+      if (json.status == 1) {
         await AsyncStorage.multiSet([
           ['@userName', userName],
           ['@passWord', passWord],
@@ -107,18 +152,22 @@ const LoginScreen = ({ navigation }) => {
           ['@userData', JSON.stringify(json)],
         ]);
 
-        Alert.alert('Success', 'Login Successfully');
-        navigation.navigate('dashboard');
+        Alert.alert("Success", "Login Successful");
+
+        navigation.navigate("dashboard");
       } else {
-        Alert.alert('Login Failed', json.errorDetails);
+        Alert.alert(
+          "Login Failed",
+          json.errorDetails || json.message || "Unknown Error"
+        );
       }
-    } catch {
-      Alert.alert('Error', 'Something went wrong');
+    } catch (err) {
+      console.log("LOGIN ERROR:", err);
+      Alert.alert("Error", err.message);
     } finally {
       setShowLoader(false);
     }
   };
-
   return (
     <View style={styles.container}>
       <ImageBackground
@@ -169,14 +218,32 @@ const LoginScreen = ({ navigation }) => {
         {showLoader && <ActivityIndicator size="large" color="#e8384c" />}
 
         {/* Button */}
-        <TouchableOpacity style={styles.button} onPress={async () => {
-          const ok = await requestPermissions();
-          if (!ok) {
-            Alert.alert('Permission Required');
-            return;
-          }
-          login();
-        }}>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={async () => {
+            if (!userName.trim()) {
+              Alert.alert("Validation", "Please enter Employee ID");
+              return;
+            }
+
+            if (!passWord.trim()) {
+              Alert.alert("Validation", "Please enter Password");
+              return;
+            }
+
+            const permission = await requestPermissions();
+
+            if (!permission) {
+              Alert.alert(
+                "Permission Required",
+                "Camera and Location permissions are required."
+              );
+              return;
+            }
+
+            login();
+          }}
+        >
           <Text style={styles.btnText}>Sign In</Text>
         </TouchableOpacity>
       </ImageBackground>
