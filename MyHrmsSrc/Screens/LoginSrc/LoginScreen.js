@@ -104,6 +104,7 @@ const LoginScreen = ({ navigation }) => {
           username: userName,
           password: passWord,
           device_id: deviceId,
+          platform: Platform.OS,
           app_version: DeviceInfo.getVersion(),
           geoloc: currentLocation?.address?.address,
           longitude: currentLocation?.longitude,

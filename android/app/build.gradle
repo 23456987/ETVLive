@@ -102,8 +102,8 @@ defaultConfig {
     applicationId "com.etvbharat.myhrms"
     minSdkVersion rootProject.ext.minSdkVersion
     targetSdkVersion rootProject.ext.targetSdkVersion
-    versionCode 73
-    versionName "1.2.1"
+    versionCode 74
+    versionName "1.2.2"
 
     ndk {
          abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
