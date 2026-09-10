@@ -1,6 +1,5 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { Text, View,BackHandler,Alert } from 'react-native';
 import SplashScreen from './SplashSrc/SplashScreen';
 import LoginScreen from './LoginSrc/LoginScreen';
 import ScreenComponentView from './MainScreenComponent/ScreenComponentView';
@@ -13,14 +12,12 @@ import AttendanceScreen from './AttendanceSrc/AttendanceScreen';
 import AttendanceDetailsScreen from './AttendanceDetailsSrc/AttendanceDetailsScreen';
 import CircularsScreen from './CircularsSrc/CircularsScreen';
 import CameraScreen from './AttendanceSrc/CameraScreen';
-import SideMenuScreen from './SideMenuSrc/SideMenuScreen';
 import PunchScreen from './PunchSrc/PunchScreen';
 import OnDutyDetails from './OnDutysrc/OnDutyDetails';
 import CircularsFileView from './CircularsSrc/CircularsFileView';
 import Onleavedetails from './DetailsSrc/OnLeaveDetails';
 import OnDutyDetail from './OnDutysrc/OnDutyDetail';
 import ApplicationDetail from './ApplicationDetails/ApplicationDetail';
-// import ApplicationMoreDetails from './ApplicationDetails/ApplicationMoreDetails';
 import { NativeModules } from 'react-native';
 
 const Stack = createStackNavigator();
@@ -50,7 +47,6 @@ const NavigationScreen = () => {
           <Stack.Screen name='ontour' component={OnTourScreen} options={{ headerShown: false }} />
           <Stack.Screen name='leaveapplication' component={LeaveAppilication} options={{ headerShown: false }} />
           <Stack.Screen name='camera' component={CameraScreen} options={{ headerShown: false }} />
-          <Stack.Screen name='sidemenu' component={SideMenuScreen} options={{ headerShown: false }} />
         </Stack.Navigator>
       }
     />

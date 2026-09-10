@@ -85,16 +85,18 @@ const LoginScreen = ({ navigation }) => {
       if (!currentLocation) {
         console.log("Location not available. Fetching again...");
         currentLocation = await getCurrentLocation();
-        setLocation(currentLocation);
+        if (currentLocation) {
+          setLocation(currentLocation);
+        }
       }
 
       if (!currentLocation) {
-        Alert.alert(
-          "Location Error",
-          "Unable to fetch your current location. Please enable GPS and try again."
-        );
-        setShowLoader(false);
-        return;
+        console.warn("Unable to fetch location. Proceeding with empty location fallback.");
+        currentLocation = {
+          latitude: '',
+          longitude: '',
+          address: { address: '' },
+        };
       }
 
       const deviceId = await getDeviceId();

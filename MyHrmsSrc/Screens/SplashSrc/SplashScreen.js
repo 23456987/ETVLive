@@ -1,11 +1,9 @@
-import { View, Alert } from 'react-native';
+import { Alert,Platform } from 'react-native';
 import React from 'react';
 import SplashScreenLayout from './SplashScreenLayout';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import getCurrentLocation from '../AttendanceSrc/GetCurrentLocation';
 import { Login_url } from '../../NetWorkFile/ApiLink';
-// import { getApp } from '@react-native-firebase/app';
-// import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 import DeviceInfo from 'react-native-device-info';
 import { getDeviceId } from '../../utils/deviceId';
 
@@ -44,6 +42,7 @@ const SplashScreen = ({ navigation }) => {
           username: UserName,
           password: PassWord,
           device_id: DeviceUniqueId,
+          platform: Platform.OS,
           app_version,
           geoloc: currLocation?.address?.address || '',
           longitude: currLocation?.longitude || '',
@@ -77,13 +76,23 @@ const SplashScreen = ({ navigation }) => {
       }
     } catch (error) {
       console.warn('Splash Login Error:', error);
-     // log(crashlytics, 'Splash login failed');
+      // log(crashlytics, 'Splash login failed');
       //recordError(crashlytics, error);
 
-      Alert.alert(
-        'Login Error',
-        'Unable to login automatically. Please login again.'
-      );
+      let displayMessage = `Unable to login automatically. Reason: ${error?.message || 'Unknown error'}`;
+      
+      // Translate common technical errors into user-friendly production messages
+      if (error?.message) {
+        if (error.message.includes('Network request failed')) {
+          displayMessage = 'Please check your internet connection and try again.';
+        } else if (error.message.includes('Invalid JSON response')) {
+          displayMessage = 'Server is currently unavailable. Please try again later.';
+        } else if (error.message.includes('Device ID unavailable')) {
+          displayMessage = 'Unable to verify device identity. Please login again.';
+        }
+      }
+
+      Alert.alert('Login Error', displayMessage);
 
       navigation.replace('login');
     }
