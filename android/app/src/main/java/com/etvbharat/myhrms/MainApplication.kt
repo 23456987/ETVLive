@@ -1,3 +1,4 @@
+
 package com.etvbharat.myhrms
 
 import android.app.Application
@@ -18,11 +19,14 @@ class MainApplication : Application(), ReactApplication {
     object : DefaultReactNativeHost(this) {
 
       override fun getPackages(): List<ReactPackage> =
-        PackageList(this).packages
+        PackageList(this).packages.apply {
+          add(DeviceSecurityPackage())
+        }
 
       override fun getJSMainModuleName(): String = "index"
 
-      override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
+      override fun getUseDeveloperSupport(): Boolean =
+        BuildConfig.DEBUG
 
       override val isNewArchEnabled: Boolean =
         BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
@@ -37,6 +41,7 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     SoLoader.init(this, OpenSourceMergedSoMapping)
+
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
       load()
     }

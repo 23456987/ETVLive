@@ -137,8 +137,9 @@ const PunchScreen = () => {
   );
 
   // CARD UI
-  const RederPunchData = ({ item }) => (
-    <View style={{
+ const RederPunchData = ({ item }) => (
+  <View
+    style={{
       backgroundColor: '#fff',
       borderRadius: 20,
       borderColor: '#717278',
@@ -146,26 +147,110 @@ const PunchScreen = () => {
       padding: 15,
       marginVertical: 8,
       marginHorizontal: 20,
-    }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Icons name="calendar-alt" size={20} color="#4674ed" />
-        <Text style={{ fontSize: 15, color: "#4674ed", marginLeft: 8, flex: 1 }}>
-          {item?.punchdate}
-        </Text>
-        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#000' }}>Time:</Text>
-        <Text style={{ fontSize: 14, color: '#000' }}>{item?.time}</Text>
-      </View>
+    }}
+  >
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+      }}
+    >
+      <Icons
+        name="calendar-alt"
+        size={20}
+        color="#4674ed"
+      />
 
-      <View style={{ flexDirection: 'row', marginTop: 8 }}>
-        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#000', width: 70 }}>
-          Location:
-        </Text>
-        <Text style={{ fontSize: 14, color: '#000', flex: 1 }}>
-          {item?.punch_loc}
-        </Text>
-      </View>
+      <Text
+        style={{
+          fontSize: 15,
+          color: '#4674ed',
+          marginLeft: 8,
+          flex: 1,
+        }}
+      >
+        {item?.punchdate}
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 14,
+          fontWeight: 'bold',
+          color: '#000',
+        }}
+      >
+        Time:
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 14,
+          color: '#000',
+        }}
+      >
+        {item?.time}
+      </Text>
     </View>
-  );
+
+    {/* LOCATION */}
+    <View
+      style={{
+        flexDirection: 'row',
+        marginTop: 8,
+      }}
+    >
+      <Text
+        style={{
+          fontSize: 14,
+          fontWeight: 'bold',
+          color: '#000',
+          width: 70,
+        }}
+      >
+        Location :
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 14,
+          color: '#000',
+          flex: 1,
+        }}
+      >
+        {item?.punch_loc}
+      </Text>
+    </View>
+
+    {/* CLIENT */}
+    <View
+      style={{
+        flexDirection: 'row',
+        marginTop: 8,
+      }}
+    >
+      <Text
+        style={{
+          fontSize: 14,
+          fontWeight: 'bold',
+          color: '#000',
+          width: 70,
+        }}
+      >
+        Purpose  :
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 14,
+          color: '#000',
+          flex: 1,
+        }}
+      >
+        {item?.client || 'None'}
+      </Text>
+    </View>
+  </View>
+);
 
   return (
     <>

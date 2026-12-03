@@ -8,7 +8,6 @@ import DeviceInfo from 'react-native-device-info';
 import { getDeviceId } from '../../utils/deviceId';
 
 const SplashScreen = ({ navigation }) => {
-  // const crashlytics = getCrashlytics(getApp());
 
   const login = async () => {
     try {

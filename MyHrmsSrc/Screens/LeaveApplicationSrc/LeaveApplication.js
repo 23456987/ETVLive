@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, TextInput, FlatList, ScrollView, Alert, StackActions, Platform } from 'react-native'
+import { View, Text, TouchableOpacity, TextInput, ScrollView, Alert, StackActions} from 'react-native'
 import React from 'react'
 import ScreenComponentView from '../MainScreenComponent/ScreenComponentView';
 import MainHeaderComponent from '../../HeaderComponents/MainHeaderComponent';
@@ -15,12 +15,11 @@ import { days_check_url, Leavetypes_url, leave_Submit_url } from '../../NetWorkF
 import DeviceInfo from 'react-native-device-info';
 import { getDeviceId } from '../../utils/deviceId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// import crashlytics from '@react-native-firebase/crashlytics';
 
 const LeaveAppilication = () => {
     const navigation = useNavigation();
     const [leaveData, setLeaveData] = React.useState(null);
-    
+
     const leaveOptions = React.useMemo(() => {
         if (!leaveData?.message) return [];
         
